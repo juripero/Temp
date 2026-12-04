@@ -1,0 +1,114 @@
+diff --git a/vllm/platforms/rocm.py b/vllm/platforms/rocm.py
+--- a/vllm/platforms/rocm.py
++++ b/vllm/platforms/rocm.py
+@@ -42,6 +42,7 @@
+ _CDNA_ARCHS = ("gfx90a", "gfx942", "gfx950")
++_RDNA4_ARCHS = ("gfx1200", "gfx1201")
+ 
+ class RocmPlatform(Platform):
+@@ -185,6 +186,20 @@ class RocmPlatform(Platform):
+     @classmethod
+     def supports_mx(cls) -> bool:
++        # Enable Wave32 WMMA MXFP4 -> FP8 path on RDNA4 (gfx1201)
++        arch = cls.get_device_capability_str()
++        if arch in _RDNA4_ARCHS:
++            return True
+         return cls.get_device_capability_str() in ("gfx950",)
++
++    @classmethod
++    def supports_nvfp4_kv_cache(cls) -> bool:
++        arch = cls.get_device_capability_str()
++        return arch in ("gfx950", "gfx1200", "gfx1201")
++
++    @classmethod
++    def is_rdna4(cls) -> bool:
++        return cls.get_device_capability_str() in _RDNA4_ARCHS
+ 
+@@ -365,6 +380,10 @@ class RocmPlatform(Platform):
+     @classmethod
+     def use_rocm_custom_paged_attention(cls, qtype, head_size, block_size,
+                                          gqa_ratio, sliding_window) -> bool:
++        # Qwen4 QSA uses head_size=256 and block_size=4 (both BF16 and NVFP4 KV)
++        if cls.is_rdna4() and head_size == 256:
++            return False
+         return (_ON_GFX1X and head_size == 128 and block_size == 16
+                 and gqa_ratio >= 3)
+diff --git a/vllm/v1/attention/backends/rocm_aiter_unified_attn.py b/vllm/v1/attention/backends/rocm_aiter_unified_attn.py
+--- a/vllm/v1/attention/backends/rocm_aiter_unified_attn.py
++++ b/vllm/v1/attention/backends/rocm_aiter_unified_attn.py
+@@ -225,6 +225,20 @@ class RocmAiterUnifiedAttentionImpl:
+     def forward(self, query, key, value, kv_cache, attn_metadata, output=None):
++        # Dtype-aware & topology-aware QSA dispatch on RDNA4 (gfx1201)
++        # Handles both Full BF16 KV cache and NVFP4 (uint8 E2M1) KV cache,
++        # dynamic GQA_RATIO (4 for TP=4 w/ KV replication, 8 for TP=1/2 & DP=4),
++        # and avoids AITER's 65,792 B LDS overflow on gfx1201.
++        from vllm.platforms import current_platform
++        if getattr(current_platform, "is_rdna4", lambda: False)() and query.shape[-1] == 256:
++            from qsa_sparse_gfx1201 import qwen4_qsa_sparse_attention_gfx1201
++            return qwen4_qsa_sparse_attention_gfx1201(
++                query=query,
++                k_cache=kv_cache[0],
++                v_cache=kv_cache[1],
++                sparse_block_indices=attn_metadata.sparse_block_indices,
++                num_selected_blocks=attn_metadata.num_selected_blocks,
++                block_start_positions=getattr(attn_metadata, "block_start_positions", None),
++                query_positions=getattr(attn_metadata, "query_positions", None),
++                k_scales=getattr(attn_metadata, "k_scales", None),
++                v_scales=getattr(attn_metadata, "v_scales", None),
++                causal=getattr(attn_metadata, "is_prefill", False),
++            )
+         return self.unified_attention(query, key, value, kv_cache, attn_metadata)
+diff --git a/vllm/model_executor/layers/fused_moe/layer.py b/vllm/model_executor/layers/fused_moe/layer.py
+--- a/vllm/model_executor/layers/fused_moe/layer.py
++++ b/vllm/model_executor/layers/fused_moe/layer.py
+@@ -198,6 +198,17 @@ class UnquantizedFusedMoEMethod(FusedMoEMethodBase):
+     def forward_oot(self, layer, x, router_logits, top_k, renormalize, **kwargs):
++        # Route Full BF16 MoE on RDNA4 (gfx1201) to Wave32 BF16 WMMA HIP kernel
++        # (supports both TP=4 sharded N=128 and EP=4 local N=512 with 12 KB LDS)
++        import os
++        from vllm.platforms import current_platform
++        if (getattr(current_platform, "is_rdna4", lambda: False)()
++                and os.environ.get("VLLM_ROCM_RDNA4_WMMA_MOE", "1") == "1"
++                and x.dtype == torch.bfloat16):
++            import qwen4_gfx1201_ops
++            return self._apply_rdna4_bf16_wmma_moe(
++                qwen4_gfx1201_ops.bf16_moe_gemm_gfx1201,
++                qwen4_gfx1201_ops.silu_and_mul_bf16_gfx1201,
++                layer, x, router_logits, top_k, renormalize)
+         return self.forward_cuda(layer, x, router_logits, top_k, renormalize, **kwargs)
+diff --git a/vllm/model_executor/layers/quantization/mxfp4.py b/vllm/model_executor/layers/quantization/mxfp4.py
+--- a/vllm/model_executor/layers/quantization/mxfp4.py
++++ b/vllm/model_executor/layers/quantization/mxfp4.py
+@@ -112,6 +112,13 @@ class Mxfp4MoEMethod:
+     def apply(self, layer, x, router_logits, top_k, renormalize=True, **kwargs):
++        from vllm.platforms import current_platform
++        if getattr(current_platform, "is_rdna4", lambda: False)():
++            import qwen4_gfx1201_ops
++            return self._apply_rdna4_wmma_moe(
++                qwen4_gfx1201_ops.mxfp4_moe_gemm_gfx1201,
++                layer, x, router_logits, top_k, renormalize)
+         return self._apply_cdna_aiter_moe(layer, x, router_logits, top_k, renormalize)
+diff --git a/vllm/model_executor/models/qwen4_moe.py b/vllm/model_executor/models/qwen4_moe.py
+--- a/vllm/model_executor/models/qwen4_moe.py
++++ b/vllm/model_executor/models/qwen4_moe.py
+@@ -142,8 +142,24 @@ class Qwen4SparseAttention(nn.Module):
+         tp_size = get_tensor_model_parallel_world_size()
+-        assert self.total_num_kv_heads % tp_size == 0
+-        self.num_kv_heads = self.total_num_kv_heads // tp_size
++        # Mode A (Low-Latency TP=4): Qwen4 QSA has 2 KV heads; replicate 2x when tp_size > 2
++        # so each rank holds 1 KV head and 4 Q heads (GQA_RATIO=4).
++        # Mode B (High-Throughput DP=4 Attn + EP=4 MoE): attn tp_size == 1 -> 2 KV, 16 Q (GQA=8).
++        if tp_size > self.total_num_kv_heads:
++            assert tp_size % self.total_num_kv_heads == 0
++            self.kv_head_replicas = tp_size // self.total_num_kv_heads
++            self.num_kv_heads = 1
++        else:
++            self.kv_head_replicas = 1
++            self.num_kv_heads = self.total_num_kv_heads // tp_size
++
++        # Always replicate QSA Indexer (4 Q heads, 1 shared K head, head_dim=128, ~26 MB total)
++        # across TP ranks so every GPU produces identical top-512 block IDs with 0-sync overhead.
++        self.indexer_replicated = True
++        self.indexer_num_q_heads = 4
++        self.indexer_num_kv_heads = 1
++        self.indexer_head_dim = 128

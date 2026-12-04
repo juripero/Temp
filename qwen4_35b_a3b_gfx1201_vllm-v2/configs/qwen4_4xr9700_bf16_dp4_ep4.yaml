@@ -1,0 +1,23 @@
+# Qwen4-35B-A3B Full BF16 — Mode B: High-Throughput DP=4 Attn + EP=4 MoE on 4x R9700
+model: "Qwen/Qwen4-35B-A3B"
+served_model_name: "qwen4-35b-a3b-bf16-dp4-ep4"
+dtype: "bfloat16"
+kv_cache_dtype: "auto"
+tensor_parallel_size: 1
+data_parallel_size: 4
+enable_expert_parallel: true
+max_model_len: 262144
+max_num_batched_tokens: 16384
+gpu_memory_utilization: 0.90
+speculative_config:
+  method: "mtp"
+  num_speculative_tokens: 2
+rocm_gfx1201_overrides:
+  wave_size: 32
+  lds_cap_bytes: 49152
+  moe_kernel: "rdna4_wmma_bf16" # 64 local experts/GPU at full N=512
+  qsa_kernel: "triton_qsa_sparse_hd256_bf16"
+  qsa_kv_head_replicas: 1       # Full 16 Q, 2 KV (GQA=8) per DP rank
+  qsa_indexer_replicated: true  # Full 4 Q, 1 K per DP rank
+  gdn_num_warps: 4              # Full 16 Q/K, 32 V per DP rank (0 Attn All-Reduce)
+  ngram_ple_host_pinned: true   # 41 GB BF16 pinned in Host RAM

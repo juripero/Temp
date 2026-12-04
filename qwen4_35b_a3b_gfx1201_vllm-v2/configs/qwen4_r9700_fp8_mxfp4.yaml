@@ -1,0 +1,22 @@
+# Qwen4-35B-A3B-FP8 — 1x R9700 (32 GB) / 2x RX 9070 XT (TP=2)
+model: "Qwen/Qwen4-35B-A3B-FP8"
+served_model_name: "qwen4-35b-a3b-fp8"
+dtype: "bfloat16"
+quantization_config:
+  moe: "mxfp4"
+kv_cache_dtype: "nvfp4"
+attention_config:
+  indexer_kv_dtype: "fp8"
+max_model_len: 262144
+max_num_batched_tokens: 8192
+gpu_memory_utilization: 0.92
+speculative_config:
+  method: "mtp"
+  num_speculative_tokens: 2
+rocm_gfx1201_overrides:
+  wave_size: 32
+  lds_cap_bytes: 49152
+  moe_kernel: "rdna4_wmma_mxfp4_fp8"
+  qsa_kernel: "triton_qsa_sparse_hd256_nvfp4"
+  gdn_num_warps: 4
+  ngram_ple_host_pinned: true

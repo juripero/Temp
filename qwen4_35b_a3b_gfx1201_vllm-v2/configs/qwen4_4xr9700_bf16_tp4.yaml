@@ -1,0 +1,23 @@
+# Qwen4-35B-A3B Full BF16 — Mode A: Low-Latency TP=4 on 4x R9700 (128 GB VRAM)
+model: "Qwen/Qwen4-35B-A3B"
+served_model_name: "qwen4-35b-a3b-bf16-tp4"
+dtype: "bfloat16"
+kv_cache_dtype: "auto"
+tensor_parallel_size: 4
+data_parallel_size: 1
+enable_expert_parallel: false
+max_model_len: 262144
+max_num_batched_tokens: 16384
+gpu_memory_utilization: 0.90
+speculative_config:
+  method: "mtp"
+  num_speculative_tokens: 2
+rocm_gfx1201_overrides:
+  wave_size: 32
+  lds_cap_bytes: 49152
+  moe_kernel: "rdna4_wmma_bf16"
+  qsa_kernel: "triton_qsa_sparse_hd256_bf16"
+  qsa_kv_head_replicas: 2       # 2 KV heads replicated 2x -> 1 KV, 4 Q/GPU (GQA=4)
+  qsa_indexer_replicated: true  # 4 Q, 1 K, d=128 (~26 MB) -> zero-sync top-512
+  gdn_num_warps: 4              # 4 Q/K, 8 V sharded per GPU
+  ngram_ple_host_pinned: true   # 41 GB BF16 pinned in Host RAM
