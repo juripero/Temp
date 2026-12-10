@@ -1,0 +1,3070 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LATTICE // TENSOR-FLASH — Direct-to-Systolic 2D P2P Tensor Flash SSD</title>
+
+    <!-- Google Fonts: Space Grotesk (Display), Plus Jakarta Sans (Body), JetBrains Mono (Telemetry & Code) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Space Grotesk', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#0B0806',
+                        bronze: '#140F0C',
+                        umber: '#1A130F',
+                        copper: '#D97736',
+                        amberMolten: '#F59E0B',
+                        champagne: '#F3D5B5',
+                        coral: '#E87956',
+                        ivory: '#FAF6F1',
+                        taupe: '#A89C92',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* =====================================================================
+           WARM LUXURY ARCHITECTURAL HARDWARE DESIGN SYSTEM
+           Espresso-Obsidian (#0B0806) / Smoked Bronze (#140F0C)
+           Anodized Copper (#D97736) / Molten Amber (#F59E0B) / Champagne (#F3D5B5)
+           ===================================================================== */
+        :root {
+            --bg-obsidian: #0B0806;
+            --bg-bronze: #140F0C;
+            --accent-copper: #D97736;
+            --accent-amber: #F59E0B;
+            --accent-champagne: #F3D5B5;
+            --accent-coral: #E87956;
+        }
+
+        body {
+            background-color: var(--bg-obsidian);
+            color: #FAF6F1;
+            overflow-x: hidden;
+        }
+
+        /* Fine Architectural Micro-Grid + Ambient Radial Amber Glow */
+        .architectural-grid {
+            background-color: #0B0806;
+            background-image:
+                radial-gradient(ellipse 75% 48% at 50% -8%, rgba(217, 119, 54, 0.14), transparent 68%),
+                linear-gradient(to right, rgba(243, 213, 181, 0.032) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(243, 213, 181, 0.032) 1px, transparent 1px);
+            background-size: 100% 100%, 48px 48px, 48px 48px;
+        }
+
+        /* Warm Translucent Dark Umber Glassmorphic Cards */
+        .glass-card {
+            background: linear-gradient(155deg, rgba(26, 19, 15, 0.78) 0%, rgba(16, 11, 8, 0.86) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(217, 119, 54, 0.24);
+            box-shadow:
+                0 24px 56px -18px rgba(0, 0, 0, 0.88),
+                inset 0 1px 0 0 rgba(243, 213, 181, 0.11);
+        }
+
+        .glass-card-hover {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.28s ease,
+                        box-shadow 0.28s ease;
+        }
+        .glass-card-hover:hover {
+            border-color: rgba(245, 158, 11, 0.5);
+            box-shadow:
+                0 28px 64px -16px rgba(217, 119, 54, 0.18),
+                inset 0 1px 0 0 rgba(243, 213, 181, 0.18);
+            transform: translateY(-2px);
+        }
+
+        /* Subtle Copper Dot Matrix for Engineering Diagrams */
+        .copper-dots {
+            background-image: radial-gradient(rgba(217, 119, 54, 0.19) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Molten Gold-Copper Primary CTA Button */
+        .btn-molten {
+            background: linear-gradient(135deg, #F3D5B5 0%, #F59E0B 52%, #D97736 100%);
+            color: #0B0806;
+            box-shadow:
+                0 8px 28px -4px rgba(245, 158, 11, 0.4),
+                inset 0 1px 0 rgba(255, 250, 240, 0.55);
+            transition: all 0.22s ease;
+        }
+        .btn-molten:hover {
+            box-shadow:
+                0 12px 34px -2px rgba(245, 158, 11, 0.56),
+                inset 0 1px 0 rgba(255, 250, 240, 0.72);
+            transform: translateY(-1px);
+        }
+
+        /* Custom Warm Range Slider */
+        input[type="range"].copper-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(11, 8, 6, 0.94);
+            height: 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(217, 119, 54, 0.36);
+        }
+        input[type="range"].copper-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #F3D5B5 0%, #F59E0B 55%, #D97736 100%);
+            border: 2px solid #0B0806;
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.65);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].copper-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.14);
+        }
+        input[type="range"].copper-slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #F3D5B5 0%, #F59E0B 55%, #D97736 100%);
+            border: 2px solid #0B0806;
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.65);
+            cursor: pointer;
+        }
+
+        /* Warm Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0B0806; }
+        ::-webkit-scrollbar-thumb { background: #33251B; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D97736; }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-amberMolten selection:text-obsidian architectural-grid">
+
+    <!-- =======================================================================
+         STICKY GLASSMORPHIC NAVIGATION HEADER
+         ======================================================================= -->
+    <header class="sticky top-0 z-50 backdrop-blur-xl bg-obsidian/85 border-b border-copper/25">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+            <!-- Brand Identity -->
+            <a href="#" class="flex items-center gap-3.5 group shrink-0">
+                <div class="relative w-10 h-10 rounded-xl bg-bronze border border-copper/45 flex items-center justify-center shadow-lg shadow-amberMolten/10 group-hover:border-champagne/70 transition-all">
+                    <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                        <polygon points="14,2.5 23.5,7.5 14,12.5 4.5,7.5" fill="rgba(243, 213, 181, 0.22)" stroke="#F3D5B5" stroke-width="1.45" stroke-linejoin="round"/>
+                        <polyline points="4.5,14 14,19 23.5,14" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="4.5,20.5 14,25.5 23.5,20.5" stroke="#D97736" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="14" y1="7.5" x2="14" y2="25.5" stroke="#E87956" stroke-width="1.35" stroke-dasharray="2 2"/>
+                        <circle cx="14" cy="7.5" r="2" fill="#F3D5B5"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-bold text-sm sm:text-base tracking-wider text-ivory">
+                        LATTICE <span class="text-amberMolten">//</span> TENSOR-FLASH
+                    </span>
+                    <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-taupe">
+                        2D P2P Systolic Gen6 NVMe
+                    </span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden lg:flex items-center gap-7 font-mono text-xs tracking-wider uppercase text-taupe">
+                <a href="#p2p-systolic" class="text-champagne hover:text-amberMolten transition-colors">2D Systolic Sim</a>
+                <a href="#architecture" class="hover:text-champagne transition-colors">Architecture</a>
+                <a href="#benchmarks" class="hover:text-champagne transition-colors">Benchmarks</a>
+                <a href="#specs" class="hover:text-champagne transition-colors">Specs</a>
+                <a href="#sdk" class="hover:text-champagne transition-colors">SDK &amp; CLI</a>
+            </nav>
+
+            <!-- CTA & Mobile Toggle -->
+            <div class="flex items-center gap-2.5">
+                <button onclick="openEvalModal()" class="px-4 sm:px-5 py-2.5 rounded-xl btn-molten font-mono font-bold text-xs uppercase tracking-wider cursor-pointer">
+                    Request Qualification Kit
+                </button>
+                <button onclick="toggleMobileNav()" aria-label="Toggle Menu" class="lg:hidden p-2.5 rounded-xl bg-bronze border border-copper/35 text-champagne hover:border-amberMolten cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer -->
+        <div id="mobileNavDrawer" class="hidden lg:hidden border-t border-copper/20 bg-obsidian/95 px-5 py-4 space-y-2.5 font-mono text-xs uppercase tracking-wider">
+            <a href="#p2p-systolic" onclick="toggleMobileNav()" class="block py-2 text-champagne">2D Systolic Sim</a>
+            <a href="#architecture" onclick="toggleMobileNav()" class="block py-2 text-taupe hover:text-ivory">Architecture</a>
+            <a href="#benchmarks" onclick="toggleMobileNav()" class="block py-2 text-taupe hover:text-ivory">Benchmarks</a>
+            <a href="#specs" onclick="toggleMobileNav()" class="block py-2 text-taupe hover:text-ivory">Form-Factor Specs</a>
+            <a href="#sdk" onclick="toggleMobileNav()" class="block py-2 text-taupe hover:text-ivory">SDK &amp; CLI</a>
+        </div>
+    </header>
+
+    <!-- =======================================================================
+         SECTION 1: HERO & 3D ISOMETRIC 3-TIER LATTICE + 2D SYSTOLIC CANVAS
+         ======================================================================= -->
+    <section class="relative pt-10 pb-16 lg:pt-14 lg:pb-24 overflow-hidden">
+        <!-- Ambient Radial Amber & Copper Volumetric Glows -->
+        <div class="pointer-events-none absolute -top-28 left-1/5 w-[32rem] h-[32rem] bg-amberMolten/10 rounded-full blur-[150px]"></div>
+        <div class="pointer-events-none absolute top-32 right-1/12 w-[30rem] h-[30rem] bg-coral/10 rounded-full blur-[150px]"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+                <!-- Left Architectural Copy Column -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-card font-mono text-[11px] text-champagne tracking-wider">
+                        <span class="w-2 h-2 rounded-full bg-amberMolten animate-ping"></span>
+                        <span>PCIe Gen6 x8 &bull; Zero-Copy P2P DMA &bull; 2D Systolic Dataflow</span>
+                    </div>
+
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.45rem] font-bold tracking-tight text-ivory leading-[1.05]">
+                        Direct-to-Systolic<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-champagne via-amberMolten to-coral">Tensor Flash.</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-taupe leading-relaxed">
+                        <strong class="text-ivory font-semibold">LATTICE // TENSOR-FLASH</strong> streams quantized FP8 and INT4 weights directly from 3D NAND through our anodized-copper P2P crossbar into <strong class="text-champagne font-semibold">2D GPU Tensor Core Systolic Arrays</strong>—driving alternating horizontal row shifts and vertical column cascades with zero Host CPU/DRAM bounce.
+                    </p>
+
+                    <!-- Key Telemetry Strip -->
+                    <div class="grid grid-cols-3 gap-2.5 pt-1 font-mono">
+                        <div class="p-3 rounded-2xl glass-card">
+                            <div class="text-lg sm:text-xl font-bold text-amberMolten">28.4 GB/s</div>
+                            <div class="text-[10px] uppercase tracking-wider text-taupe mt-0.5">P2P Read</div>
+                        </div>
+                        <div class="p-3 rounded-2xl glass-card">
+                            <div class="text-lg sm:text-xl font-bold text-champagne">&lt; 18 &mu;s</div>
+                            <div class="text-[10px] uppercase tracking-wider text-taupe mt-0.5">BAR1 Latency</div>
+                        </div>
+                        <div class="p-3 rounded-2xl glass-card">
+                            <div class="text-lg sm:text-xl font-bold text-emerald-300">0%</div>
+                            <div class="text-[10px] uppercase tracking-wider text-taupe mt-0.5">Host Bounce</div>
+                        </div>
+                    </div>
+
+                    <!-- Primary CTAs -->
+                    <div class="flex flex-wrap items-center gap-3.5 pt-1">
+                        <a href="#p2p-systolic" class="px-6 py-3.5 rounded-xl btn-molten font-mono font-bold text-xs sm:text-sm uppercase tracking-wider">
+                            Launch 2D Systolic Sim &darr;
+                        </a>
+                        <button onclick="openEvalModal()" class="px-5 py-3.5 rounded-xl glass-card hover:border-amberMolten/60 text-champagne font-mono font-semibold text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer">
+                            Request Qualification Kit
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Interactive 3D Isometric 3-Tier Lattice + 2D Alternating Systolic Canvas -->
+                <div class="lg:col-span-7">
+                    <div class="relative rounded-3xl glass-card p-2.5 sm:p-3.5 overflow-hidden">
+                        <div class="relative w-full h-[440px] sm:h-[500px] lg:h-[530px] rounded-2xl bg-obsidian overflow-hidden border border-copper/25">
+                            <canvas id="hero3DCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+                            <!-- Top-Left Architectural Tier Legend -->
+                            <div class="pointer-events-none absolute top-3 left-3 flex flex-col gap-1.5 font-mono text-[10px] bg-obsidian/82 backdrop-blur-md border border-copper/25 px-3 py-2.5 rounded-xl">
+                                <div class="flex items-center gap-2 text-champagne">
+                                    <span class="w-2 h-2 rotate-45 bg-champagne inline-block"></span>
+                                    <span>TIER 03 // 4&times;4 GPU SYSTOLIC ARRAY</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-amberMolten">
+                                    <span class="w-2 h-2 rounded-full bg-amberMolten inline-block"></span>
+                                    <span>TIER 02 // LATTICE P2P CROSSBAR</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-copper">
+                                    <span class="w-2 h-2 bg-copper/60 border border-copper inline-block"></span>
+                                    <span>TIER 01 // 3D NAND FLASH ARRAY</span>
+                                </div>
+                            </div>
+
+                            <!-- Top-Right Live 2D Alternating Phase Badge -->
+                            <div class="pointer-events-none absolute top-3 right-3 flex flex-col items-end gap-1.5 font-mono">
+                                <div id="heroPhaseBadge" class="px-3 py-1.5 rounded-xl bg-amberMolten/20 border border-amberMolten text-champagne text-[11px] font-bold tracking-wider shadow-lg transition-colors duration-200">
+                                    &rarr; H-PASS (ROW SHIFT)
+                                </div>
+                                <div class="hidden sm:block text-[10px] text-taupe bg-obsidian/75 backdrop-blur-md border border-copper/20 px-2.5 py-1 rounded-lg">
+                                    TILT CURSOR &bull; CLICK FOR DMA WAVE
+                                </div>
+                            </div>
+
+                            <!-- Bottom Floating HUD Controls & Live Telemetry -->
+                            <div class="absolute bottom-3 left-3 right-3 flex flex-col gap-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-obsidian/88 backdrop-blur-md border border-copper/30 font-mono text-[10px] sm:text-[11px]">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button onclick="setHeroMode('alternating')" id="heroModeAlt" class="px-2.5 py-1.5 rounded-lg bg-amberMolten text-obsidian font-bold transition-all cursor-pointer">
+                                            2D Alternating P2P
+                                        </button>
+                                        <button onclick="setHeroMode('gemm')" id="heroModeGemm" class="px-2.5 py-1.5 rounded-lg text-taupe hover:text-ivory transition-all cursor-pointer">
+                                            Systolic GEMM Burst
+                                        </button>
+                                        <button onclick="setHeroMode('moe')" id="heroModeMoe" class="px-2.5 py-1.5 rounded-lg text-taupe hover:text-ivory transition-all cursor-pointer">
+                                            MoE Expert Swap
+                                        </button>
+                                    </div>
+                                    <button onclick="injectHeroBurst()" class="px-3 py-1.5 rounded-lg bg-copper/25 border border-copper/65 text-champagne hover:bg-copper/45 font-semibold transition-colors cursor-pointer">
+                                        &#9889; Inject DMA Burst
+                                    </button>
+                                </div>
+
+                                <div class="pointer-events-none grid grid-cols-3 gap-2 font-mono text-[10px] sm:text-[11px]">
+                                    <div class="px-3 py-1.5 rounded-xl bg-obsidian/86 backdrop-blur-md border border-copper/25 flex items-center justify-between gap-2">
+                                        <span class="text-taupe hidden sm:inline">P2P LINK</span>
+                                        <span id="heroHudBw" class="text-amberMolten font-bold truncate">28.4 GB/s</span>
+                                    </div>
+                                    <div class="px-3 py-1.5 rounded-xl bg-obsidian/86 backdrop-blur-md border border-copper/25 flex items-center justify-between gap-2">
+                                        <span class="text-taupe hidden sm:inline">2D AXIS</span>
+                                        <span id="heroHudAxis" class="text-champagne font-bold truncate">H &harr; V SYNC</span>
+                                    </div>
+                                    <div class="px-3 py-1.5 rounded-xl bg-obsidian/86 backdrop-blur-md border border-copper/25 flex items-center justify-between gap-2">
+                                        <span class="text-taupe hidden sm:inline">HOST DRAM</span>
+                                        <span class="text-emerald-300 font-bold truncate">0.0 GB/s</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 2 (FLAGSHIP): DEDICATED INTERACTIVE 2D P2P DMA -> GPU 4x4 SYSTOLIC ARRAY SIMULATOR
+         Strictly Alternating: Phase 1 Horizontal Row Shift (->) -> Phase 2 Vertical Col Shift (v)
+         ======================================================================= -->
+    <section id="p2p-systolic" class="py-16 lg:py-24 border-t border-copper/20 bg-bronze/75 relative overflow-hidden">
+        <div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[50rem] h-[22rem] bg-amberMolten/6 rounded-full blur-[140px]"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <!-- Section Heading -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                <div class="max-w-3xl">
+                    <span class="font-mono text-xs uppercase tracking-[0.26em] text-amberMolten">01 // Flagship 2D Hardware Dataflow Studio</span>
+                    <h2 class="mt-2 font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-ivory leading-tight">
+                        2D Alternating P2P DMA &rarr; GPU Systolic Array
+                    </h2>
+                    <p class="mt-3 text-taupe text-base sm:text-lg">
+                        Observe two-dimensional alternating systolic data choreography fed directly over PCIe Gen6 BAR1: <strong class="text-amberMolten font-semibold">Phase 1 shifts data horizontally (&rarr;)</strong> across all 4 rows, then <strong class="text-coral font-semibold">Phase 2 shifts weights &amp; partial sums vertically (&darr;)</strong> down all 4 columns into HBM3e—repeating cleanly with zero host bounce.
+                    </p>
+                </div>
+                <div class="font-mono text-xs px-4 py-2.5 rounded-2xl glass-card text-champagne shrink-0">
+                    <span class="text-amberMolten font-bold">DEBUGGER:</span> Click <span class="underline decoration-copper">Step +1 Phase (H &harr; V)</span> to inspect each directional pass individually.
+                </div>
+            </div>
+
+            <!-- Interactive Studio Container -->
+            <div class="mt-8 rounded-3xl glass-card p-4 sm:p-6 space-y-5">
+
+                <!-- Tactile Hardware Control Bar -->
+                <div class="flex flex-col gap-3 pb-4 border-b border-copper/20 font-mono text-xs">
+                    <!-- Row 1: Path, Workload, Precision -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                        <!-- Data Path Toggle -->
+                        <div class="lg:col-span-5 flex items-center gap-1.5 p-1.5 rounded-2xl bg-obsidian/92 border border-copper/25">
+                            <button onclick="setStudioPath('p2p')" id="stPathP2p" class="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-champagne via-amberMolten to-copper text-obsidian font-bold transition-all cursor-pointer text-[11px] sm:text-xs">
+                                Zero-Copy P2P DMA
+                            </button>
+                            <button onclick="setStudioPath('legacy')" id="stPathLegacy" class="flex-1 px-3 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer text-[11px] sm:text-xs">
+                                Legacy Host Bounce
+                            </button>
+                        </div>
+
+                        <!-- Workload Mode -->
+                        <div class="lg:col-span-4 flex items-center gap-1.5 p-1.5 rounded-2xl bg-obsidian/92 border border-copper/25">
+                            <button onclick="setStudioWorkload('alt2d')" id="stWorkAlt" class="flex-1 px-2.5 py-2 rounded-xl bg-umber border border-amberMolten/55 text-champagne font-semibold transition-all cursor-pointer text-[11px]">
+                                2D Alternating (H&rarr;V)
+                            </button>
+                            <button onclick="setStudioWorkload('moe')" id="stWorkMoe" class="flex-1 px-2.5 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer text-[11px]">
+                                MoE Expert Hot-Swap
+                            </button>
+                        </div>
+
+                        <!-- Precision Selector -->
+                        <div class="lg:col-span-3 flex items-center gap-1 p-1.5 rounded-2xl bg-obsidian/92 border border-copper/25">
+                            <button onclick="setStudioPrecision('FP8')" id="stPrecFP8" class="flex-1 px-2 py-2 rounded-xl bg-copper/30 border border-amberMolten/55 text-champagne font-bold transition-all cursor-pointer text-[11px]">
+                                FP8
+                            </button>
+                            <button onclick="setStudioPrecision('BF16')" id="stPrecBF16" class="flex-1 px-2 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer text-[11px]">
+                                BF16
+                            </button>
+                            <button onclick="setStudioPrecision('INT4')" id="stPrecINT4" class="flex-1 px-2 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer text-[11px]">
+                                INT4
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Playback, Step +1 Phase (H <-> V), Speed Selector -->
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="toggleStudioPlay()" id="stPlayBtn" class="px-4 py-2 rounded-xl bg-amberMolten/20 border border-amberMolten/60 text-champagne hover:bg-amberMolten/30 font-bold transition-all cursor-pointer text-[11px]">
+                                &#10074;&#10074; Pause
+                            </button>
+                            <button onclick="stepOnePhase()" class="px-4 py-2 rounded-xl bg-obsidian border border-copper/55 text-ivory hover:border-amberMolten font-semibold transition-all cursor-pointer text-[11px]">
+                                Step +1 Phase (H &harr; V)
+                            </button>
+                            <button onclick="resetStudio()" class="px-3.5 py-2 rounded-xl bg-obsidian border border-copper/30 text-taupe hover:text-ivory hover:border-copper transition-all cursor-pointer text-[11px]">
+                                Reset
+                            </button>
+                        </div>
+
+                        <!-- Speed Selector (0.5x, 1x, 2x) -->
+                        <div class="flex items-center gap-2">
+                            <span class="text-taupe text-[11px] uppercase">Clock Speed</span>
+                            <div class="flex items-center gap-1 p-1 rounded-xl bg-obsidian/92 border border-copper/25">
+                                <button onclick="setStudioSpeed(0.5)" id="stSpd05" class="px-2.5 py-1 rounded-lg text-taupe hover:text-ivory transition-all cursor-pointer text-[11px]">0.5x</button>
+                                <button onclick="setStudioSpeed(1)" id="stSpd1" class="px-2.5 py-1 rounded-lg bg-amberMolten text-obsidian font-bold transition-all cursor-pointer text-[11px]">1x</button>
+                                <button onclick="setStudioSpeed(2)" id="stSpd2" class="px-2.5 py-1 rounded-lg text-taupe hover:text-ivory transition-all cursor-pointer text-[11px]">2x</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crisp High-DPI 2D P2P DMA -> GPU 4x4 Systolic Array Canvas -->
+                <div class="relative w-full h-[860px] md:h-[580px] rounded-2xl bg-obsidian border border-copper/30 overflow-hidden copper-dots">
+                    <canvas id="p2pStudioCanvas" class="w-full h-full block cursor-pointer"></canvas>
+                </div>
+
+                <!-- Live Telemetry Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 font-mono">
+                    <div class="p-3 rounded-xl bg-obsidian/92 border border-copper/25">
+                        <div class="text-[10px] text-taupe uppercase">Current Axis</div>
+                        <div id="telAxis" class="mt-1 text-sm sm:text-base font-bold text-amberMolten">&rarr; HORIZONTAL</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-obsidian/92 border border-copper/25">
+                        <div class="text-[10px] text-taupe uppercase">Clock Phase</div>
+                        <div id="telPhase" class="mt-1 text-sm sm:text-base font-bold text-ivory">Cycle 01 &bull; H-Pass</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-obsidian/92 border border-copper/25">
+                        <div class="text-[10px] text-taupe uppercase">P2P DMA BW</div>
+                        <div id="telDmaBw" class="mt-1 text-sm sm:text-base font-bold text-champagne">56.8 GB/s</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-obsidian/92 border border-copper/25">
+                        <div class="text-[10px] text-taupe uppercase">Systolic Util</div>
+                        <div id="telUtil" class="mt-1 text-sm sm:text-base font-bold text-emerald-300">99.4%</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-obsidian/92 border border-copper/25">
+                        <div class="text-[10px] text-taupe uppercase">Host DRAM Traffic</div>
+                        <div id="telHostTraffic" class="mt-1 text-sm sm:text-base font-bold text-emerald-300">0.0 GB/s</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-obsidian/92 border border-copper/25">
+                        <div class="flex items-center justify-between text-[10px] text-taupe uppercase">
+                            <span>Shadow Prefetch</span>
+                            <span id="telShadowPct" class="text-champagne font-bold">42%</span>
+                        </div>
+                        <div class="mt-2 w-full h-2.5 rounded-full bg-bronze border border-copper/30 overflow-hidden">
+                            <div id="telShadowBar" class="h-full rounded-full bg-gradient-to-r from-copper via-amberMolten to-champagne transition-all duration-150" style="width: 42%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clickable 5-Stage Architectural Callout Inspector -->
+                <div class="rounded-2xl bg-obsidian/88 border border-copper/25 p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                    <div class="space-y-1.5 max-w-3xl">
+                        <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+                            <span id="stageBadge" class="px-2.5 py-0.5 rounded-md bg-amberMolten/20 border border-amberMolten/55 text-champagne font-bold uppercase">
+                                STAGE 05 // GPU SYSTOLIC PEs
+                            </span>
+                            <span class="text-taupe text-[11px]">Click canvas nodes or stage pills to inspect architecture</span>
+                        </div>
+                        <h4 id="stageTitle" class="font-display text-lg font-bold text-ivory">
+                            4&times;4 Double-Buffered Systolic Processing Elements (PE[0,0]..PE[3,3])
+                        </h4>
+                        <p id="stageDesc" class="text-xs sm:text-sm text-taupe leading-relaxed">
+                            Sixteen MAC Processing Elements alternate strictly between Horizontal Row Shifts (&rarr;) and Vertical Column Cascades (&darr;). Each PE retains its active weight register (W_act) while background P2P DMA preloads W_next into shadow SRAM for zero-stall tile swaps.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 shrink-0 font-mono text-[11px]">
+                        <button onclick="inspectStage('nand')" id="btnStageNand" class="px-3 py-2 rounded-xl bg-bronze border border-copper/30 text-taupe hover:text-ivory transition-all cursor-pointer">
+                            3D Tensor-Flash
+                        </button>
+                        <button onclick="inspectStage('crossbar')" id="btnStageCrossbar" class="px-3 py-2 rounded-xl bg-bronze border border-copper/30 text-taupe hover:text-ivory transition-all cursor-pointer">
+                            Lattice P2P Crossbar
+                        </button>
+                        <button onclick="inspectStage('hbus')" id="btnStageHbus" class="px-3 py-2 rounded-xl bg-bronze border border-copper/30 text-taupe hover:text-ivory transition-all cursor-pointer">
+                            2D H-Pass Row Bus
+                        </button>
+                        <button onclick="inspectStage('vbus')" id="btnStageVbus" class="px-3 py-2 rounded-xl bg-bronze border border-copper/30 text-taupe hover:text-ivory transition-all cursor-pointer">
+                            2D V-Pass Col Bus
+                        </button>
+                        <button onclick="inspectStage('pes')" id="btnStagePes" class="px-3 py-2 rounded-xl bg-amberMolten/20 border border-amberMolten text-champagne font-bold transition-all cursor-pointer">
+                            GPU Systolic PEs
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 3: INTERACTIVE 3-LAYER HARDWARE ARCHITECTURE EXPLORER
+         ======================================================================= -->
+    <section id="architecture" class="py-16 lg:py-24 border-t border-copper/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl">
+                <span class="font-mono text-xs uppercase tracking-[0.26em] text-copper">02 // Silicon Stack Cutaway</span>
+                <h2 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-ivory">Three-Layer Direct-to-Systolic Silicon</h2>
+                <p class="mt-3 text-taupe text-base sm:text-lg">
+                    Explore the vertical hardware architecture uniting 32-channel 3D Tensor-Flash with a non-blocking copper crossbar and dual-axis 2D systolic BAR1 queues.
+                </p>
+            </div>
+
+            <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Selectable Layer Tabs -->
+                <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+                    <button onclick="selectArchLayer(0)" id="archTab0" class="text-left p-5 rounded-2xl glass-card border-2 border-amberMolten transition-all cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-amberMolten">01 // GPU SYSTOLIC INTERFACE</span>
+                            <span class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-amberMolten/15 text-champagne">2D H/V BAR1 DMA</span>
+                        </div>
+                        <h3 class="mt-2 font-display text-xl font-bold text-ivory">GPU Systolic Interface &amp; HW Unpack</h3>
+                        <p class="mt-1.5 text-sm text-taupe leading-relaxed">
+                            Dual-queue PCIe Gen6 BAR1 DMA engines unpack FP8/INT4 tensors inline and dispatch orthogonal Row-Pass (&rarr;) and Column-Pass (&darr;) bursts straight into GPU HBM3e and shadow SRAM.
+                        </p>
+                    </button>
+
+                    <button onclick="selectArchLayer(1)" id="archTab1" class="text-left p-5 rounded-2xl bg-bronze/80 border border-copper/25 hover:border-copper/55 transition-all cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-coral">02 // LATTICE P2P CROSSBAR</span>
+                            <span class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-coral/20 text-champagne">64-LANE MESH</span>
+                        </div>
+                        <h3 class="mt-2 font-display text-xl font-bold text-ivory">Lattice P2P Crossbar Fabric</h3>
+                        <p class="mt-1.5 text-sm text-taupe leading-relaxed">
+                            Non-blocking 64-lane internal copper interconnect routes parallel MoE expert shards and KV-cache tensors with deterministic &lt;18 &mu;s BAR1 tail latency and zero head-of-line blocking.
+                        </p>
+                    </button>
+
+                    <button onclick="selectArchLayer(2)" id="archTab2" class="text-left p-5 rounded-2xl bg-bronze/80 border border-copper/25 hover:border-copper/55 transition-all cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-champagne">03 // ENTERPRISE 3D TENSOR-FLASH</span>
+                            <span class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-umber border border-copper/35 text-champagne">32-CH NAND</span>
+                        </div>
+                        <h3 class="mt-2 font-display text-xl font-bold text-ivory">Enterprise 3D Tensor-Flash Array</h3>
+                        <p class="mt-1.5 text-sm text-taupe leading-relaxed">
+                            32-channel die-interleaved 238-layer 3D NAND backed by dedicated SLC hot-weight caches sustains 28.4 GB/s raw sequential P2P reads up to 122.88 TB per drive.
+                        </p>
+                    </button>
+                </div>
+
+                <!-- Interactive Layered SVG Exploded Silicon Cutaway -->
+                <div class="lg:col-span-7 rounded-3xl glass-card p-6 sm:p-8 flex flex-col justify-between copper-dots">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-copper/20">
+                        <div>
+                            <span id="archDetailBadge" class="font-mono text-xs uppercase tracking-wider text-amberMolten">01 // GPU SYSTOLIC INTERFACE</span>
+                            <h4 id="archDetailTitle" class="font-display text-2xl font-bold text-ivory mt-1">Dual-Axis 2D BAR1 P2P &amp; Inline Dequantizer</h4>
+                        </div>
+                        <span id="archDetailPill" class="font-mono text-xs px-3.5 py-1.5 rounded-xl bg-amberMolten/15 border border-amberMolten/45 text-champagne">
+                            0.28 &mu;s Inline Unpack
+                        </span>
+                    </div>
+
+                    <div class="my-5 p-3 rounded-2xl bg-obsidian/92 border border-copper/25">
+                        <svg viewBox="0 0 660 315" class="w-full h-auto" role="img" aria-label="Exploded 3-layer Tensor-Flash silicon cutaway">
+                            <defs>
+                                <linearGradient id="cutTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#F3D5B5" stop-opacity="0.58"/>
+                                    <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.34"/>
+                                    <stop offset="100%" stop-color="#E87956" stop-opacity="0.22"/>
+                                </linearGradient>
+                                <linearGradient id="cutMid" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#E87956" stop-opacity="0.45"/>
+                                    <stop offset="100%" stop-color="#6B2B11" stop-opacity="0.25"/>
+                                </linearGradient>
+                                <linearGradient id="cutBot" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#3E2314" stop-opacity="0.88"/>
+                                    <stop offset="100%" stop-color="#140F0C" stop-opacity="0.85"/>
+                                </linearGradient>
+                                <linearGradient id="tsvBeam" x1="0%" y1="100%" x2="0%" y2="0%">
+                                    <stop offset="0%" stop-color="#D97736" stop-opacity="0.25"/>
+                                    <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.95"/>
+                                    <stop offset="100%" stop-color="#F3D5B5" stop-opacity="1"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Animated Vertical TSV / P2P DMA Light Conduits -->
+                            <g stroke="url(#tsvBeam)" stroke-width="2" stroke-dasharray="6 4">
+                                <line x1="255" y1="68" x2="255" y2="245">
+                                    <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.0s" repeatCount="indefinite"/>
+                                </line>
+                                <line x1="185" y1="96" x2="185" y2="268">
+                                    <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.2s" repeatCount="indefinite"/>
+                                </line>
+                                <line x1="325" y1="96" x2="325" y2="268">
+                                    <animate attributeName="stroke-dashoffset" from="20" to="0" dur="0.9s" repeatCount="indefinite"/>
+                                </line>
+                            </g>
+
+                            <!-- Layer 03: Enterprise 3D Tensor-Flash -->
+                            <g id="svgLayer2" onclick="selectArchLayer(2)" class="cursor-pointer transition-all duration-300" style="opacity: 0.45;">
+                                <polygon points="255,190 415,240 255,290 95,240" fill="url(#cutBot)" stroke="#D97736" stroke-width="1.8"/>
+                                <polygon points="95,240 255,290 255,303 95,253" fill="#24150C" stroke="#9A4B1B" stroke-width="1.2"/>
+                                <polygon points="415,240 255,290 255,303 415,253" fill="#170E09" stroke="#7A3A14" stroke-width="1.2"/>
+                                <polygon points="255,208 325,230 255,252 185,230" fill="none" stroke="#F59E0B" stroke-width="1" stroke-opacity="0.55"/>
+                                <line x1="428" y1="248" x2="452" y2="248" stroke="#D97736" stroke-width="1.2"/>
+                                <text x="460" y="244" fill="#F3D5B5" font-family="JetBrains Mono" font-size="11" font-weight="700">03 // 3D TENSOR-FLASH</text>
+                                <text x="460" y="260" fill="#A89C92" font-family="JetBrains Mono" font-size="10">32-CH NAND &bull; 122.88 TB</text>
+                            </g>
+
+                            <!-- Layer 02: Lattice P2P Crossbar -->
+                            <g id="svgLayer1" onclick="selectArchLayer(1)" class="cursor-pointer transition-all duration-300" style="opacity: 0.45;">
+                                <polygon points="255,112 415,162 255,212 95,162" fill="url(#cutMid)" stroke="#E87956" stroke-width="2"/>
+                                <line x1="175" y1="137" x2="335" y2="187" stroke="#F59E0B" stroke-width="1.3" stroke-opacity="0.72"/>
+                                <line x1="335" y1="137" x2="175" y2="187" stroke="#E87956" stroke-width="1.3" stroke-opacity="0.72"/>
+                                <circle cx="255" cy="162" r="5" fill="#F3D5B5"/>
+                                <circle cx="185" cy="162" r="3.5" fill="#F59E0B"/>
+                                <circle cx="325" cy="162" r="3.5" fill="#E87956"/>
+                                <line x1="428" y1="162" x2="452" y2="162" stroke="#E87956" stroke-width="1.2"/>
+                                <text x="460" y="158" fill="#E87956" font-family="JetBrains Mono" font-size="11" font-weight="700">02 // LATTICE CROSSBAR</text>
+                                <text x="460" y="174" fill="#A89C92" font-family="JetBrains Mono" font-size="10">64-Lane Non-Blocking P2P</text>
+                            </g>
+
+                            <!-- Layer 01: GPU Systolic Interface -->
+                            <g id="svgLayer0" onclick="selectArchLayer(0)" class="cursor-pointer transition-all duration-300" style="opacity: 1;">
+                                <polygon points="255,30 415,80 255,130 95,80" fill="url(#cutTop)" stroke="#F3D5B5" stroke-width="2.2"/>
+                                <!-- Orthogonal H & V Axes Indicators -->
+                                <line x1="175" y1="105" x2="335" y2="55" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3"/>
+                                <line x1="175" y1="55" x2="335" y2="105" stroke="#E87956" stroke-width="2" stroke-dasharray="4 3"/>
+                                <polygon points="255,56 290,67 255,78 220,67" fill="#F59E0B" fill-opacity="0.55" stroke="#F3D5B5" stroke-width="1.3"/>
+                                <polygon points="255,82 290,93 255,104 220,93" fill="#E87956" fill-opacity="0.5" stroke="#F3D5B5" stroke-width="1.2"/>
+                                <line x1="428" y1="80" x2="452" y2="80" stroke="#F3D5B5" stroke-width="1.2"/>
+                                <text x="460" y="76" fill="#F3D5B5" font-family="JetBrains Mono" font-size="11" font-weight="700">01 // SYSTOLIC INTERFACE</text>
+                                <text x="460" y="92" fill="#F59E0B" font-family="JetBrains Mono" font-size="10">2D H/V BAR1 DMA &rarr; GPU</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Microarchitectural Bullet Specs -->
+                    <ul id="archBulletList" class="space-y-2 text-xs sm:text-sm text-taupe mb-5">
+                        <li class="flex items-start gap-2.5"><span class="text-amberMolten font-mono">&rsaquo;</span><span>Dual-axis BAR1 scatter-gather queues feed GPU Row-Shift (&rarr;) and Col-Shift (&darr;) buffers independently.</span></li>
+                        <li class="flex items-start gap-2.5"><span class="text-amberMolten font-mono">&rsaquo;</span><span>Inline hardware dequantizer unpacks INT4-AWQ and FP8-E4M3 directly into GPU-native 16&times;16 tile strides.</span></li>
+                        <li class="flex items-start gap-2.5"><span class="text-amberMolten font-mono">&rsaquo;</span><span>Hardware doorbell synchronization overlaps shadow weight prefetching with active Tensor Core GEMMs.</span></li>
+                    </ul>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
+                        <div class="p-3.5 rounded-xl bg-obsidian/92 border border-copper/25">
+                            <div class="text-taupe text-[10px]">ENGINE MODULE</div>
+                            <div id="archSpec1" class="text-ivory font-bold mt-1">2D BAR1 DMA + Unpack</div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-obsidian/92 border border-copper/25">
+                            <div class="text-taupe text-[10px]">TAIL LATENCY</div>
+                            <div id="archSpec2" class="text-amberMolten font-bold mt-1">&lt; 18 &mu;s End-to-End</div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-obsidian/92 border border-copper/25">
+                            <div class="text-taupe text-[10px]">HOST CPU OVERHEAD</div>
+                            <div id="archSpec3" class="text-emerald-300 font-bold mt-1">0.0% Zero-Copy</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 4: ARRAY SCALING BENCHMARK SIMULATOR (1x - 16x DRIVES)
+         ======================================================================= -->
+    <section id="benchmarks" class="py-16 lg:py-24 border-t border-copper/20 bg-bronze/75">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                <div>
+                    <span class="font-mono text-xs uppercase tracking-[0.26em] text-amberMolten">03 // Disaggregated Scaling Telemetry</span>
+                    <h2 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-ivory">Array Scaling Benchmark Simulator</h2>
+                    <p class="mt-3 text-taupe max-w-2xl">
+                        Scale from <span class="text-champagne font-semibold">1x to 16x TensorLattice Gen6 P2P</span> drives and measure throughput, speedup multiplier, and time-to-first-token against <span class="text-ivory">Standard NVMe Gen5 (Host Bounce)</span>.
+                    </p>
+                </div>
+
+                <!-- 4 Workload Tabs -->
+                <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl glass-card font-mono text-[11px]">
+                    <button onclick="setBenchWorkload('llm405')" id="bTabLlm405" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-champagne via-amberMolten to-copper text-obsidian font-bold transition-all cursor-pointer">
+                        LLM 405B Checkpoint Load
+                    </button>
+                    <button onclick="setBenchWorkload('moe')" id="bTabMoe" class="px-3.5 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer">
+                        MoE Expert Streaming
+                    </button>
+                    <button onclick="setBenchWorkload('rag')" id="bTabRag" class="px-3.5 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer">
+                        Billion-Scale RAG
+                    </button>
+                    <button onclick="setBenchWorkload('iops')" id="bTabIops" class="px-3.5 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer">
+                        4K Random IOPS
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-10 rounded-3xl glass-card p-6 sm:p-8">
+                <!-- Interactive Drive Count Selector (1x, 2x, 4x, 8x, 16x) -->
+                <div class="pb-7 mb-7 border-b border-copper/20 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="font-mono text-xs uppercase tracking-wider text-taupe">Array Drive Count</span>
+                            <span id="benchScaleBadge" class="px-3.5 py-1 rounded-full bg-amberMolten/20 border border-amberMolten/55 font-mono text-xs font-bold text-champagne">
+                                4x Drives &bull; 245.8 TB P2P Fabric
+                            </span>
+                        </div>
+                        <p class="mt-1 text-xs text-taupe">Select or slide across 1x, 2x, 4x, 8x, and 16x PCIe Gen6 NVMe switch-attached drives.</p>
+                    </div>
+
+                    <div class="w-full lg:w-[29rem] space-y-2.5">
+                        <input id="benchSlider" type="range" min="0" max="4" step="1" value="2" oninput="setBenchScale(this.value)" class="copper-slider w-full">
+                        <div class="grid grid-cols-5 gap-1.5 font-mono text-xs">
+                            <button onclick="setBenchScale(0)" id="scaleBtn0" class="py-1.5 rounded-lg bg-obsidian border border-copper/25 text-taupe hover:text-ivory cursor-pointer">1x</button>
+                            <button onclick="setBenchScale(1)" id="scaleBtn1" class="py-1.5 rounded-lg bg-obsidian border border-copper/25 text-taupe hover:text-ivory cursor-pointer">2x</button>
+                            <button onclick="setBenchScale(2)" id="scaleBtn2" class="py-1.5 rounded-lg bg-amberMolten/20 border border-amberMolten text-champagne font-bold cursor-pointer">4x</button>
+                            <button onclick="setBenchScale(3)" id="scaleBtn3" class="py-1.5 rounded-lg bg-obsidian border border-copper/25 text-taupe hover:text-ivory cursor-pointer">8x</button>
+                            <button onclick="setBenchScale(4)" id="scaleBtn4" class="py-1.5 rounded-lg bg-obsidian border border-copper/25 text-taupe hover:text-ivory cursor-pointer">16x</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Warm Copper/Gold Comparison Bars -->
+                    <div class="lg:col-span-7 space-y-7">
+                        <div>
+                            <div class="flex items-center justify-between font-mono text-xs mb-2.5">
+                                <span class="text-ivory font-bold flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rotate-45 bg-amberMolten"></span>
+                                    TENSORLATTICE GEN6 P2P (ZERO-COPY)
+                                </span>
+                                <span id="benchTlVal" class="text-amberMolten font-bold text-base sm:text-lg">113.6 GB/s</span>
+                            </div>
+                            <div class="w-full h-5 rounded-full bg-obsidian border border-copper/35 overflow-hidden p-0.5">
+                                <div id="benchTlBar" class="h-full rounded-full bg-gradient-to-r from-copper via-amberMolten to-champagne transition-all duration-500" style="width: 96%;"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between font-mono text-xs mb-2.5">
+                                <span class="text-taupe font-semibold flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-stone-600"></span>
+                                    STANDARD NVME GEN5 (HOST BOUNCE)
+                                </span>
+                                <span id="benchStdVal" class="text-taupe font-bold text-base sm:text-lg">38.4 GB/s</span>
+                            </div>
+                            <div class="w-full h-5 rounded-full bg-obsidian border border-stone-800 overflow-hidden p-0.5">
+                                <div id="benchStdBar" class="h-full rounded-full bg-stone-600 transition-all duration-500" style="width: 32%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-obsidian/90 border border-copper/25 font-mono text-xs text-taupe leading-relaxed">
+                            <span class="text-amberMolten font-bold">BENCHMARK NOTE:</span>
+                            <span id="benchNote">4x TensorLattice Gen6 drives restore a 405B FP8 checkpoint directly into GPU HBM3e in 3.56s—cutting cold-start latency by 66% compared to host-buffered Gen5 NVMe arrays.</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Speedup Multiplier & Time-to-First-Token Metrics -->
+                    <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
+                        <div class="p-4 rounded-2xl bg-obsidian/92 border border-amberMolten/45">
+                            <div class="font-mono text-[10px] text-taupe uppercase">Speedup Multiplier</div>
+                            <div id="kpiSpeedup" class="mt-1 font-display text-3xl font-bold text-amberMolten">2.96x</div>
+                            <div class="mt-1 font-mono text-[11px] text-champagne">vs Gen5 Host Bounce</div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-obsidian/92 border border-copper/25">
+                            <div id="kpiMetric2Label" class="font-mono text-[10px] text-taupe uppercase">Checkpoint Load / TTFT</div>
+                            <div id="kpiMetric2Val" class="mt-1 font-display text-2xl sm:text-3xl font-bold text-ivory">3.56 s</div>
+                            <div id="kpiMetric2Sub" class="mt-1 font-mono text-[11px] text-emerald-300">vs 10.55 s Legacy</div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-obsidian/92 border border-copper/25">
+                            <div class="font-mono text-[10px] text-taupe uppercase">Aggregate Throughput</div>
+                            <div id="kpiAggThru" class="mt-1 font-display text-2xl font-bold text-champagne">113.6 GB/s</div>
+                            <div class="mt-1 font-mono text-[11px] text-taupe">Direct PCIe Gen6 BAR1</div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-obsidian/92 border border-copper/25">
+                            <div class="font-mono text-[10px] text-taupe uppercase">Host DRAM Saved</div>
+                            <div id="kpiDramSaved" class="mt-1 font-display text-2xl font-bold text-coral">100%</div>
+                            <div class="mt-1 font-mono text-[11px] text-taupe">0.0 GB/s CPU Copy</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 5: ENTERPRISE FORM-FACTOR SPECIFICATION MATRIX
+         ======================================================================= -->
+    <section id="specs" class="py-16 lg:py-24 border-t border-copper/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div class="max-w-2xl">
+                    <span class="font-mono text-xs uppercase tracking-[0.26em] text-copper">04 // Enterprise Hardware Matrix</span>
+                    <h2 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-ivory">Form-Factor Specification Matrix</h2>
+                    <p class="mt-3 text-taupe">
+                        Filter precision thermal, endurance, and 2D P2P DMA queue specifications across our three enterprise chassis enclosures.
+                    </p>
+                </div>
+
+                <!-- Filterable Form-Factor Tabs -->
+                <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl glass-card font-mono text-xs">
+                    <button onclick="selectSpecTab('e3s')" id="specTabE3s" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-champagne via-amberMolten to-copper text-obsidian font-bold cursor-pointer">
+                        E3.S 1T (EDSFF)
+                    </button>
+                    <button onclick="selectSpecTab('u3')" id="specTabU3" class="px-3.5 py-2 rounded-xl text-taupe hover:text-ivory cursor-pointer">
+                        U.3 15mm
+                    </button>
+                    <button onclick="selectSpecTab('aic')" id="specTabAic" class="px-3.5 py-2 rounded-xl text-taupe hover:text-ivory cursor-pointer">
+                        PCIe Gen6 x8 AIC
+                    </button>
+                </div>
+            </div>
+
+            <!-- Architectural Specification Table Card -->
+            <div class="mt-10 rounded-3xl glass-card overflow-hidden">
+                <div class="p-6 sm:p-7 border-b border-copper/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-obsidian/55">
+                    <div>
+                        <span id="specSubtitle" class="font-mono text-xs uppercase tracking-widest text-amberMolten">EDSFF E3.S 1T &bull; 1U DENSE GPU BLADE</span>
+                        <h3 id="specModelTitle" class="mt-1 font-display text-2xl sm:text-3xl font-bold text-ivory">TL-E3S-6400 Tensor-Flash</h3>
+                    </div>
+                    <div class="flex items-center gap-3 font-mono text-xs">
+                        <span id="specFormBadge" class="px-3.5 py-1.5 rounded-xl bg-amberMolten/15 border border-amberMolten/45 text-champagne font-bold">
+                            7.5mm Copper Finned Chassis
+                        </span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left font-mono text-xs sm:text-sm">
+                        <thead class="bg-obsidian/80 text-taupe uppercase text-[11px] border-b border-copper/20">
+                            <tr>
+                                <th class="py-4 px-6">Hardware Parameter</th>
+                                <th class="py-4 px-6">Specification</th>
+                                <th class="py-4 px-6 hidden md:table-cell">Architectural Note</th>
+                            </tr>
+                        </thead>
+                        <tbody id="specTableBody" class="divide-y divide-copper/15">
+                            <!-- Populated dynamically via selectSpecTab() -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 6: PRODUCTION SDK & CLI QUICKSTART
+         ======================================================================= -->
+    <section id="sdk" class="py-16 lg:py-24 border-t border-copper/20 bg-bronze/75">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-5 space-y-5">
+                    <span class="font-mono text-xs uppercase tracking-[0.26em] text-amberMolten">05 // Production Software Stack</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-ivory">Zero-Copy 2D P2P Prefetch SDK</h2>
+                    <p class="text-taupe leading-relaxed">
+                        Orchestrate alternating horizontal row activations and vertical weight tiles directly from flash into CUDA streams—dropping straight into PyTorch, GPUDirect Storage C++, or cluster CLI telemetry.
+                    </p>
+
+                    <div class="flex flex-wrap gap-2 font-mono text-xs">
+                        <button onclick="switchSdkTab('pytorch')" id="sdkTabPytorch" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-champagne via-amberMolten to-copper text-obsidian font-bold cursor-pointer">
+                            PyTorch P2P Prefetch
+                        </button>
+                        <button onclick="switchSdkTab('cuda')" id="sdkTabCuda" class="px-3.5 py-2.5 rounded-xl glass-card text-taupe hover:text-ivory cursor-pointer">
+                            CUDA GPUDirect Storage
+                        </button>
+                        <button onclick="switchSdkTab('cli')" id="sdkTabCli" class="px-3.5 py-2.5 rounded-xl glass-card text-taupe hover:text-ivory cursor-pointer">
+                            Lattice CLI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Warm Espresso Terminal Card -->
+                <div class="lg:col-span-7">
+                    <div class="rounded-3xl glass-card overflow-hidden">
+                        <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 bg-obsidian/92 border-b border-copper/25">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-coral"></span>
+                                <span class="w-3 h-3 rounded-full bg-amberMolten"></span>
+                                <span class="w-3 h-3 rounded-full bg-champagne/80"></span>
+                                <span id="sdkFilename" class="ml-2 font-mono text-xs text-taupe">systolic_2d_p2p.py</span>
+                            </div>
+                            <button onclick="copySdkCode()" id="sdkCopyBtn" class="px-3.5 py-1.5 rounded-lg bg-amberMolten/15 border border-amberMolten/45 hover:bg-amberMolten/25 text-champagne font-mono text-xs transition-colors cursor-pointer">
+                                Copy
+                            </button>
+                        </div>
+                        <pre id="sdkCodeArea" class="p-5 sm:p-6 overflow-x-auto font-mono text-xs sm:text-[13px] leading-relaxed bg-obsidian/84 text-champagne"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 7: FOOTER & ENTERPRISE CTA BANNER
+         ======================================================================= -->
+    <footer class="border-t border-copper/25 bg-obsidian pt-14 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl glass-card p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-12">
+                <div>
+                    <span class="font-mono text-xs text-amberMolten uppercase tracking-widest">Gen6 Hardware Qualification</span>
+                    <h3 class="mt-1 font-display text-2xl sm:text-3xl font-bold text-ivory">Qualify Direct-to-Systolic Storage in Your Cluster</h3>
+                    <p class="mt-2 text-sm text-taupe max-w-xl">
+                        Receive TensorLattice Gen6 evaluation drives pre-flashed with 2D BAR1 P2P DMA firmware and our PyTorch/CUDA GPUDirect Storage SDK.
+                    </p>
+                </div>
+                <button onclick="openEvalModal()" class="px-6 py-3.5 rounded-xl btn-molten font-mono font-bold text-xs sm:text-sm uppercase tracking-wider shrink-0 cursor-pointer">
+                    Request Qualification Kit &rarr;
+                </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-taupe">
+                <div>&copy; 2026 LATTICE // TENSOR-FLASH SYSTEMS &bull; SAN JOSE, CA</div>
+                <div class="flex flex-wrap items-center gap-6">
+                    <a href="#p2p-systolic" class="hover:text-champagne transition-colors">2D Systolic Sim</a>
+                    <a href="#architecture" class="hover:text-champagne transition-colors">Architecture</a>
+                    <a href="#benchmarks" class="hover:text-champagne transition-colors">Benchmarks</a>
+                    <a href="#specs" class="hover:text-champagne transition-colors">Specs</a>
+                    <a href="#sdk" class="hover:text-champagne transition-colors">SDK &amp; CLI</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =======================================================================
+         TOAST NOTIFICATION (CLIPBOARD COPY)
+         ======================================================================= -->
+    <div id="copyToast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+        <div class="px-4 py-3 rounded-2xl glass-card border-amberMolten/60 flex items-center gap-2.5 font-mono text-xs text-champagne shadow-2xl">
+            <span class="w-5 h-5 rounded-full bg-amberMolten text-obsidian flex items-center justify-center font-bold">&#10003;</span>
+            <span>Code snippet copied to clipboard</span>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         INTERACTIVE QUALIFICATION KIT REQUEST MODAL
+         Fields: Name, Work Email, Cluster GPU Architecture, Target Form Factor, Array Size
+         ======================================================================= -->
+    <div id="evalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/86 backdrop-blur-md">
+        <div class="relative w-full max-w-lg rounded-3xl glass-card p-6 sm:p-8 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <button onclick="closeEvalModal()" aria-label="Close Modal" class="absolute top-5 right-5 w-8 h-8 rounded-xl bg-obsidian border border-copper/35 text-taupe hover:text-ivory flex items-center justify-center font-mono cursor-pointer">
+                &times;
+            </button>
+
+            <div id="evalFormContainer">
+                <span class="font-mono text-xs text-amberMolten uppercase tracking-widest">Engineering Allocation</span>
+                <h3 class="mt-1 font-display text-2xl font-bold text-ivory">Request Qualification Kit</h3>
+                <p class="mt-1.5 text-xs sm:text-sm text-taupe">
+                    Configure your target GPU cluster topology and form factor to reserve PCIe Gen6 2D P2P engineering units.
+                </p>
+
+                <form id="evalKitForm" onsubmit="submitEvalKit(event)" novalidate class="mt-5 space-y-4 font-mono text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="evalName" class="block text-taupe mb-1.5">FULL NAME</label>
+                            <input id="evalName" type="text" required placeholder="Elena Vance" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-copper/30 text-ivory placeholder-stone-600 focus:outline-none focus:border-amberMolten">
+                            <p id="errName" class="hidden mt-1 text-[11px] text-rose-400">Name is required.</p>
+                        </div>
+                        <div>
+                            <label for="evalEmail" class="block text-taupe mb-1.5">WORK EMAIL</label>
+                            <input id="evalEmail" type="email" required placeholder="evance@frontier-ai.org" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-copper/30 text-ivory placeholder-stone-600 focus:outline-none focus:border-amberMolten">
+                            <p id="errEmail" class="hidden mt-1 text-[11px] text-rose-400">Valid work email required.</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="evalGpuArch" class="block text-taupe mb-1.5">CLUSTER GPU ARCHITECTURE</label>
+                        <select id="evalGpuArch" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-copper/30 text-ivory focus:outline-none focus:border-amberMolten">
+                            <option>NVIDIA Blackwell B200 / GB200 NVL72 (PCIe Gen6 Switch)</option>
+                            <option>NVIDIA Hopper H200 / H100 HGX (GPUDirect Storage v2)</option>
+                            <option>AMD Instinct MI325X / MI350X (P2P ROCm BAR1)</option>
+                            <option>Custom AI Accelerator / ASIC Systolic Fabric</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="evalFormFactor" class="block text-taupe mb-1.5">TARGET FORM FACTOR</label>
+                        <select id="evalFormFactor" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-copper/30 text-ivory focus:outline-none focus:border-amberMolten">
+                            <option>E3.S 1T (EDSFF) — 61.44 TB</option>
+                            <option>U.3 15mm — 122.88 TB Dual-Port</option>
+                            <option>PCIe Gen6 x8 AIC — 61.44 TB HHHL</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="evalArraySize" class="block text-taupe mb-1.5">ARRAY SIZE</label>
+                        <select id="evalArraySize" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-copper/30 text-ivory focus:outline-none focus:border-amberMolten">
+                            <option>2x – 4x Drives (Node Evaluation Kit)</option>
+                            <option>8x – 16x Drives (1U JBOF / Rack Pilot)</option>
+                            <option>64x – 256x+ Drives (Cluster Qualification)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl btn-molten font-bold uppercase tracking-wider cursor-pointer">
+                        Submit Qualification Request
+                    </button>
+                </form>
+            </div>
+
+            <!-- Confirmation State -->
+            <div id="evalSuccessContainer" class="hidden text-center py-6 space-y-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-amberMolten/20 border border-amberMolten text-champagne flex items-center justify-center mx-auto text-xl font-bold">
+                    &#10003;
+                </div>
+                <h4 class="font-display text-2xl font-bold text-ivory">Qualification Kit Reserved</h4>
+                <p id="evalConfirmText" class="text-xs sm:text-sm text-taupe font-mono leading-relaxed"></p>
+                <button onclick="closeEvalModal()" class="mt-3 px-5 py-2.5 rounded-xl bg-obsidian border border-copper/40 text-champagne font-mono text-xs hover:border-amberMolten cursor-pointer">
+                    Return to Page
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         JAVASCRIPT ENGINE:
+         1. Hero 3D Isometric 3-Tier Lattice + 2D Alternating Systolic Canvas
+         2. Dedicated 2D Alternating (H -> V) P2P DMA -> GPU 4x4 Systolic Simulator
+         3. Interactive 3-Layer Hardware Architecture Explorer
+         4. Array Scaling Benchmark Simulator (1x - 16x)
+         5. Form-Factor Specification Matrix
+         6. SDK & CLI Tabs + Clipboard Toast
+         7. Qualification Kit Modal Validation
+         ======================================================================= -->
+    <script>
+        // =====================================================================
+        // 1. HERO 3D ISOMETRIC 3-TIER LATTICE + 2D ALTERNATING SYSTOLIC CANVAS
+        // =====================================================================
+        const heroCanvas = document.getElementById('hero3DCanvas');
+        const hCtx = heroCanvas.getContext('2d');
+        let hW = 0, hH = 0;
+
+        const H_GRID = 4; // 4x4 grid mirroring the 4x4 GPU Systolic Array
+        let heroNodes = [];
+        let heroBokeh = [];
+        let heroDmaSparks = [];
+        let heroShockwaves = [];
+        let heroMode = 'alternating'; // 'alternating' | 'gemm' | 'moe'
+        let heroPhase = 'H';          // Strictly alternates: 'H' (X-axis) -> 'V' (Y-axis) -> 'H'
+        let heroPhaseT = 0;           // 0..1 progress inside active directional pass
+        let heroBoost = 1.0;
+        let lastHeroTs = 0;
+
+        const heroPointer = { x: 0, y: 0, normX: 0, normY: 0, active: false };
+        const heroTilt = { x: 0, y: 0 };
+
+        function initHeroGrid() {
+            heroNodes = [];
+            for (let gy = 0; gy < H_GRID; gy++) {
+                for (let gx = 0; gx < H_GRID; gx++) {
+                    heroNodes.push({
+                        gx, gy,
+                        phase: gx * 0.8 + gy * 0.65,
+                        zOffset: 0,
+                        zVel: 0,
+                        nandGlow: 0,
+                        crossbarGlow: 0,
+                        macFlash: 0,
+                        conduitGlow: 0
+                    });
+                }
+            }
+        }
+
+        function initHeroBokeh() {
+            heroBokeh = [];
+            for (let i = 0; i < 30; i++) {
+                heroBokeh.push({
+                    x: Math.random() * hW,
+                    y: Math.random() * hH,
+                    r: 1.2 + Math.random() * 3.2,
+                    vx: (Math.random() - 0.5) * 0.2,
+                    vy: -0.14 - Math.random() * 0.24,
+                    alpha: 0.09 + Math.random() * 0.2,
+                    color: Math.random() > 0.45 ? '#F3D5B5' : '#E87956'
+                });
+            }
+        }
+
+        function resizeHeroCanvas() {
+            try {
+                const rect = heroCanvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                hW = rect.width;
+                hH = rect.height;
+                heroCanvas.width = hW * dpr;
+                heroCanvas.height = hH * dpr;
+                hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                if (heroNodes.length === 0) initHeroGrid();
+                initHeroBokeh();
+            } catch (err) {
+                console.error('Hero canvas resize failed:', err);
+            }
+        }
+
+        function getHeroNode(gx, gy) {
+            return heroNodes[gy * H_GRID + gx];
+        }
+
+        function projectHeroIso(gx, gy, zHeight) {
+            const center = (H_GRID - 1) / 2;
+            const dx = gx - center;
+            const dy = gy - center;
+            const scale = Math.min(hW / 7.8, hH / 6.2);
+            const tileW = scale * 0.94;
+            const tileH = scale * 0.47;
+
+            const angle = heroTilt.x * 0.14;
+            const cosA = Math.cos(angle);
+            const sinA = Math.sin(angle);
+            const rx = dx * cosA - dy * sinA;
+            const ry = dx * sinA + dy * cosA;
+            const squash = 1 + heroTilt.y * 0.10;
+
+            return {
+                x: hW * 0.52 + (rx - ry) * tileW,
+                y: hH * 0.47 + (rx + ry) * tileH * squash - zHeight,
+                tileW,
+                tileH: tileH * squash
+            };
+        }
+
+        function setHeroMode(mode) {
+            heroMode = mode;
+            const ids = { alternating: 'heroModeAlt', gemm: 'heroModeGemm', moe: 'heroModeMoe' };
+            Object.keys(ids).forEach(k => {
+                const el = document.getElementById(ids[k]);
+                el.className = (k === mode)
+                    ? 'px-2.5 py-1.5 rounded-lg bg-amberMolten text-obsidian font-bold transition-all cursor-pointer'
+                    : 'px-2.5 py-1.5 rounded-lg text-taupe hover:text-ivory transition-all cursor-pointer';
+            });
+
+            if (mode === 'gemm') {
+                document.getElementById('heroHudBw').textContent = '31.6 GB/s';
+                document.getElementById('heroHudAxis').textContent = '2D BURST';
+                injectHeroBurst();
+            } else if (mode === 'moe') {
+                document.getElementById('heroHudBw').textContent = '32.0 GB/s';
+                document.getElementById('heroHudAxis').textContent = 'MOE SWAP';
+                injectHeroBurst();
+            } else {
+                document.getElementById('heroHudBw').textContent = '28.4 GB/s';
+                document.getElementById('heroHudAxis').textContent = 'H ↔ V SYNC';
+            }
+        }
+
+        function injectHeroBurst(originGx = 1.5, originGy = 1.5) {
+            heroShockwaves.push({ gx: originGx, gy: originGy, r: 0, maxR: 5.5, str: 14 });
+            heroBoost = 1.75;
+            for (let i = 0; i < 14; i++) {
+                const n = heroNodes[Math.floor(Math.random() * heroNodes.length)];
+                heroDmaSparks.push({
+                    gx: n.gx, gy: n.gy,
+                    t: 0,
+                    speed: 0.032 + Math.random() * 0.018,
+                    color: i % 2 === 0 ? '#F59E0B' : '#E87956'
+                });
+            }
+            setTimeout(() => { heroBoost = 1.0; }, 1800);
+        }
+
+        function updateHeroPhaseBadge() {
+            const badge = document.getElementById('heroPhaseBadge');
+            if (!badge) return;
+            if (heroPhase === 'H') {
+                badge.innerHTML = '&rarr; H-PASS (ROW SHIFT)';
+                badge.className = 'px-3 py-1.5 rounded-xl bg-amberMolten/20 border border-amberMolten text-champagne text-[11px] font-bold tracking-wider shadow-lg transition-colors duration-200';
+            } else {
+                badge.innerHTML = '&darr; V-PASS (COL SHIFT)';
+                badge.className = 'px-3 py-1.5 rounded-xl bg-coral/25 border border-coral text-champagne text-[11px] font-bold tracking-wider shadow-lg transition-colors duration-200';
+            }
+        }
+
+        function renderHero3D(ts) {
+            if (!lastHeroTs) lastHeroTs = ts;
+            const dt = Math.min(50, ts - lastHeroTs);
+            lastHeroTs = ts;
+
+            hCtx.clearRect(0, 0, hW, hH);
+
+            // Advance strictly alternating 2D H -> V pass clock (~1.15s per phase)
+            const phaseDur = (heroMode === 'gemm' ? 820 : heroMode === 'moe' ? 960 : 1150) / heroBoost;
+            heroPhaseT += dt / phaseDur;
+            if (heroPhaseT >= 1.0) {
+                heroPhaseT -= 1.0;
+                heroPhase = (heroPhase === 'H') ? 'V' : 'H';
+                updateHeroPhaseBadge();
+
+                // Trigger upward P2P DMA sparks feeding the incoming edge for the new phase
+                for (let idx = 0; idx < H_GRID; idx++) {
+                    const sx = heroPhase === 'H' ? 0 : idx;
+                    const sy = heroPhase === 'H' ? idx : 0;
+                    heroDmaSparks.push({
+                        gx: sx, gy: sy, t: 0,
+                        speed: 0.042,
+                        color: heroPhase === 'H' ? '#F59E0B' : '#E87956'
+                    });
+                    const n = getHeroNode(sx, sy);
+                    n.nandGlow = 1.0;
+                    n.conduitGlow = 1.0;
+                }
+            }
+
+            const glideT = Math.min(1, heroPhaseT / 0.76); // 0..0.76 glide, 0.76..1.0 MAC flash
+            const isLatchFlash = heroPhaseT >= 0.76;
+
+            // Smooth spring-tilt interpolation
+            const targetTX = heroPointer.active ? heroPointer.normX : Math.sin(ts * 0.00045) * 0.25;
+            const targetTY = heroPointer.active ? heroPointer.normY : Math.cos(ts * 0.00038) * 0.18;
+            heroTilt.x += (targetTX - heroTilt.x) * 0.06;
+            heroTilt.y += (targetTY - heroTilt.y) * 0.06;
+
+            // Volumetric warm glow
+            const glowX = heroPointer.active ? heroPointer.x : hW * 0.52;
+            const glowY = heroPointer.active ? heroPointer.y : hH * 0.44;
+            const amb = hCtx.createRadialGradient(glowX, glowY, 10, glowX, glowY, hW * 0.52);
+            amb.addColorStop(0, heroPhase === 'H' ? 'rgba(245, 158, 11, 0.16)' : 'rgba(232, 121, 86, 0.16)');
+            amb.addColorStop(0.5, 'rgba(217, 119, 54, 0.06)');
+            amb.addColorStop(1, 'rgba(11, 8, 6, 0)');
+            hCtx.fillStyle = amb;
+            hCtx.fillRect(0, 0, hW, hH);
+
+            // Floating warm bokeh embers
+            heroBokeh.forEach(b => {
+                b.x += b.vx;
+                b.y += b.vy;
+                if (b.y < -10) { b.y = hH + 10; b.x = Math.random() * hW; }
+                if (b.x < -10) b.x = hW + 10;
+                if (b.x > hW + 10) b.x = -10;
+                hCtx.beginPath();
+                hCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                hCtx.fillStyle = b.color;
+                hCtx.globalAlpha = b.alpha;
+                hCtx.fill();
+            });
+            hCtx.globalAlpha = 1;
+
+            const tierGap = Math.min(hH * 0.195, 90);
+
+            // Dimmed, Crossed-Out HOST CPU / DRAM [BYPASSED] Side Rail (Left)
+            const ghostX = Math.max(66, hW * 0.125);
+            const ghostY = hH * 0.49;
+            hCtx.save();
+            hCtx.setLineDash([4, 4]);
+            hCtx.strokeStyle = 'rgba(168, 156, 146, 0.24)';
+            hCtx.lineWidth = 1;
+            hCtx.beginPath();
+            hCtx.roundRect(ghostX - 54, ghostY - 22, 108, 44, 10);
+            hCtx.fillStyle = 'rgba(16, 12, 10, 0.65)';
+            hCtx.fill();
+            hCtx.stroke();
+            hCtx.setLineDash([]);
+            // Subtle strikethrough X across bypassed host box
+            hCtx.beginPath();
+            hCtx.moveTo(ghostX - 46, ghostY - 14);
+            hCtx.lineTo(ghostX + 46, ghostY + 14);
+            hCtx.strokeStyle = 'rgba(232, 121, 86, 0.35)';
+            hCtx.lineWidth = 1.2;
+            hCtx.stroke();
+            hCtx.font = '600 9px "JetBrains Mono", monospace';
+            hCtx.fillStyle = 'rgba(168, 156, 146, 0.58)';
+            hCtx.textAlign = 'center';
+            hCtx.fillText('HOST CPU / DRAM', ghostX, ghostY - 3);
+            hCtx.fillStyle = 'rgba(110, 231, 183, 0.72)';
+            hCtx.fillText('[BYPASSED]', ghostX, ghostY + 11);
+            hCtx.restore();
+
+            // Update shockwaves & node springs
+            for (let i = heroShockwaves.length - 1; i >= 0; i--) {
+                heroShockwaves[i].r += 0.15;
+                if (heroShockwaves[i].r > heroShockwaves[i].maxR) heroShockwaves.splice(i, 1);
+            }
+
+            heroNodes.forEach(n => {
+                let targetZ = Math.sin(ts * 0.002 + n.phase) * 2.5;
+                heroShockwaves.forEach(sw => {
+                    const d = Math.hypot(n.gx - sw.gx, n.gy - sw.gy);
+                    const diff = Math.abs(d - sw.r);
+                    if (diff < 1.1) {
+                        targetZ += (1 - diff / 1.1) * sw.str * (1 - sw.r / sw.maxR);
+                        n.crossbarGlow = Math.max(n.crossbarGlow, 0.9);
+                    }
+                });
+
+                const bp = projectHeroIso(n.gx, n.gy, 0);
+                if (heroPointer.active) {
+                    const sd = Math.hypot(heroPointer.x - bp.x, heroPointer.y - bp.y);
+                    if (sd < 120) {
+                        targetZ += (1 - sd / 120) * 14;
+                        n.crossbarGlow = Math.max(n.crossbarGlow, (1 - sd / 120) * 0.7);
+                    }
+                }
+
+                const f = (targetZ - n.zOffset) * 0.14;
+                n.zVel = (n.zVel + f) * 0.78;
+                n.zOffset += n.zVel;
+
+                if (isLatchFlash) {
+                    const flashCurve = Math.sin(((heroPhaseT - 0.76) / 0.24) * Math.PI);
+                    n.macFlash = Math.max(n.macFlash, flashCurve);
+                } else {
+                    n.macFlash *= 0.85;
+                }
+                n.nandGlow *= 0.92;
+                n.crossbarGlow *= 0.92;
+                n.conduitGlow *= 0.91;
+            });
+
+            const sorted = [...heroNodes].sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
+
+            // TIER 01 (BOTTOM): 3D NAND Flash Die Array
+            sorted.forEach(n => {
+                const p = projectHeroIso(n.gx, n.gy, -tierGap + n.zOffset * 0.35);
+                const w = p.tileW * 0.70;
+                const h = p.tileH * 0.70;
+
+                hCtx.beginPath();
+                hCtx.moveTo(p.x, p.y - h);
+                hCtx.lineTo(p.x + w, p.y);
+                hCtx.lineTo(p.x, p.y + h);
+                hCtx.lineTo(p.x - w, p.y);
+                hCtx.closePath();
+
+                hCtx.fillStyle = n.nandGlow > 0.08
+                    ? `rgba(217, 119, 54, ${0.32 + n.nandGlow * 0.45})`
+                    : 'rgba(28, 19, 14, 0.88)';
+                hCtx.fill();
+                hCtx.strokeStyle = n.nandGlow > 0.08
+                    ? `rgba(243, 213, 181, ${0.45 + n.nandGlow * 0.5})`
+                    : 'rgba(217, 119, 54, 0.32)';
+                hCtx.lineWidth = 1;
+                hCtx.stroke();
+            });
+
+            // Vertical TSV / P2P Conduits
+            sorted.forEach(n => {
+                const pBot = projectHeroIso(n.gx, n.gy, -tierGap + n.zOffset * 0.35);
+                const pTop = projectHeroIso(n.gx, n.gy, tierGap + n.zOffset * 0.95);
+                const alpha = 0.08 + n.conduitGlow * 0.55;
+                hCtx.beginPath();
+                hCtx.moveTo(pBot.x, pBot.y);
+                hCtx.lineTo(pTop.x, pTop.y);
+                hCtx.strokeStyle = n.conduitGlow > 0.15
+                    ? `rgba(243, 213, 181, ${alpha})`
+                    : `rgba(217, 119, 54, ${alpha})`;
+                hCtx.lineWidth = n.conduitGlow > 0.15 ? 1.4 : 0.75;
+                hCtx.stroke();
+            });
+
+            // Sweeping Luminous P2P DMA Ribbons (Routing Directly Upward around Bypassed Host Rail)
+            const midLeft = projectHeroIso(0, 1.5, 0);
+            const topRowEdge = projectHeroIso(0, 1.5, tierGap);
+            const midTop = projectHeroIso(1.5, 0, 0);
+            const topColEdge = projectHeroIso(1.5, 0, tierGap);
+
+            hCtx.save();
+            hCtx.globalCompositeOperation = 'lighter';
+            // Ribbon feeding H-PASS Row Edge
+            hCtx.beginPath();
+            hCtx.moveTo(midLeft.x, midLeft.y);
+            hCtx.bezierCurveTo(midLeft.x - 36, midLeft.y - 36, topRowEdge.x - 42, topRowEdge.y + 34, topRowEdge.x, topRowEdge.y);
+            hCtx.strokeStyle = heroPhase === 'H' ? 'rgba(245, 158, 11, 0.55)' : 'rgba(245, 158, 11, 0.16)';
+            hCtx.lineWidth = heroPhase === 'H' ? 2.8 : 1.3;
+            hCtx.stroke();
+
+            // Ribbon feeding V-PASS Column Edge
+            hCtx.beginPath();
+            hCtx.moveTo(midTop.x, midTop.y);
+            hCtx.bezierCurveTo(midTop.x + 42, midTop.y - 38, topColEdge.x + 48, topColEdge.y + 30, topColEdge.x, topColEdge.y);
+            hCtx.strokeStyle = heroPhase === 'V' ? 'rgba(232, 121, 86, 0.62)' : 'rgba(232, 121, 86, 0.16)';
+            hCtx.lineWidth = heroPhase === 'V' ? 2.8 : 1.3;
+            hCtx.stroke();
+            hCtx.restore();
+
+            // TIER 02 (MIDDLE): Anodized Copper Lattice Crossbar Mesh
+            sorted.forEach(n => {
+                const p1 = projectHeroIso(n.gx, n.gy, n.zOffset * 0.7);
+                if (n.gx + 1 < H_GRID) {
+                    const nb = getHeroNode(n.gx + 1, n.gy);
+                    const p2 = projectHeroIso(nb.gx, nb.gy, nb.zOffset * 0.7);
+                    hCtx.beginPath();
+                    hCtx.moveTo(p1.x, p1.y);
+                    hCtx.lineTo(p2.x, p2.y);
+                    hCtx.strokeStyle = heroPhase === 'H' ? 'rgba(245, 158, 11, 0.45)' : 'rgba(217, 119, 54, 0.25)';
+                    hCtx.lineWidth = 1.2;
+                    hCtx.stroke();
+                }
+                if (n.gy + 1 < H_GRID) {
+                    const nb = getHeroNode(n.gx, n.gy + 1);
+                    const p2 = projectHeroIso(nb.gx, nb.gy, nb.zOffset * 0.7);
+                    hCtx.beginPath();
+                    hCtx.moveTo(p1.x, p1.y);
+                    hCtx.lineTo(p2.x, p2.y);
+                    hCtx.strokeStyle = heroPhase === 'V' ? 'rgba(232, 121, 86, 0.48)' : 'rgba(217, 119, 54, 0.25)';
+                    hCtx.lineWidth = 1.2;
+                    hCtx.stroke();
+                }
+                hCtx.beginPath();
+                hCtx.arc(p1.x, p1.y, 2.4 + n.crossbarGlow * 2, 0, Math.PI * 2);
+                hCtx.fillStyle = n.crossbarGlow > 0.1 ? '#F3D5B5' : '#D97736';
+                hCtx.fill();
+            });
+
+            // Upward P2P DMA Sparks traveling Bottom -> Top Tier
+            hCtx.save();
+            hCtx.globalCompositeOperation = 'lighter';
+            for (let i = heroDmaSparks.length - 1; i >= 0; i--) {
+                const sp = heroDmaSparks[i];
+                sp.t += sp.speed * heroBoost;
+                if (sp.t >= 1) { heroDmaSparks.splice(i, 1); continue; }
+                const n = getHeroNode(sp.gx, sp.gy);
+                const z0 = -tierGap + n.zOffset * 0.35;
+                const z1 = tierGap + n.zOffset * 0.95;
+                const p = projectHeroIso(sp.gx, sp.gy, z0 + (z1 - z0) * sp.t);
+                hCtx.beginPath();
+                hCtx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+                hCtx.fillStyle = sp.color;
+                hCtx.fill();
+            }
+            hCtx.restore();
+
+            // TIER 03 (TOP): 4x4 GPU Systolic MAC Array — TRUE 2D ALTERNATING H -> V PASS
+            // Draw Horizontal (+gx) and Vertical (+gy) Inter-PE Conduits first
+            sorted.forEach(n => {
+                const p = projectHeroIso(n.gx, n.gy, tierGap + n.zOffset * 0.95);
+                if (n.gx + 1 < H_GRID) {
+                    const nbX = getHeroNode(n.gx + 1, n.gy);
+                    const pX = projectHeroIso(nbX.gx, nbX.gy, tierGap + nbX.zOffset * 0.95);
+                    hCtx.beginPath();
+                    hCtx.moveTo(p.x, p.y);
+                    hCtx.lineTo(pX.x, pX.y);
+                    hCtx.strokeStyle = heroPhase === 'H' ? 'rgba(245, 158, 11, 0.9)' : 'rgba(217, 119, 54, 0.2)';
+                    hCtx.lineWidth = heroPhase === 'H' ? 2.2 : 1.0;
+                    hCtx.stroke();
+                }
+                if (n.gy + 1 < H_GRID) {
+                    const nbY = getHeroNode(n.gx, n.gy + 1);
+                    const pY = projectHeroIso(nbY.gx, nbY.gy, tierGap + nbY.zOffset * 0.95);
+                    hCtx.beginPath();
+                    hCtx.moveTo(p.x, p.y);
+                    hCtx.lineTo(pY.x, pY.y);
+                    hCtx.strokeStyle = heroPhase === 'V' ? 'rgba(232, 121, 86, 0.95)' : 'rgba(217, 119, 54, 0.2)';
+                    hCtx.lineWidth = heroPhase === 'V' ? 2.2 : 1.0;
+                    hCtx.stroke();
+                }
+            });
+
+            // Draw 3D Isometric Processing Elements (4x4 PE MAC Crystals)
+            sorted.forEach(n => {
+                const zTop = tierGap + n.zOffset * 0.95 + n.macFlash * 4.5;
+                const p = projectHeroIso(n.gx, n.gy, zTop);
+                const w = p.tileW * 0.47;
+                const h = p.tileH * 0.47;
+                const depth = 7;
+
+                // Left Copper Bevel
+                hCtx.beginPath();
+                hCtx.moveTo(p.x - w, p.y);
+                hCtx.lineTo(p.x, p.y + h);
+                hCtx.lineTo(p.x, p.y + h + depth);
+                hCtx.lineTo(p.x - w, p.y + depth);
+                hCtx.closePath();
+                hCtx.fillStyle = 'rgba(176, 89, 34, 0.86)';
+                hCtx.fill();
+
+                // Right Bronze Bevel
+                hCtx.beginPath();
+                hCtx.moveTo(p.x + w, p.y);
+                hCtx.lineTo(p.x, p.y + h);
+                hCtx.lineTo(p.x, p.y + h + depth);
+                hCtx.lineTo(p.x + w, p.y + depth);
+                hCtx.closePath();
+                hCtx.fillStyle = 'rgba(98, 46, 18, 0.9)';
+                hCtx.fill();
+
+                // Top PE Facet
+                hCtx.beginPath();
+                hCtx.moveTo(p.x, p.y - h);
+                hCtx.lineTo(p.x + w, p.y);
+                hCtx.lineTo(p.x, p.y + h);
+                hCtx.lineTo(p.x - w, p.y);
+                hCtx.closePath();
+
+                if (n.macFlash > 0.12) {
+                    hCtx.fillStyle = heroPhase === 'H'
+                        ? `rgba(243, 213, 181, ${0.42 + n.macFlash * 0.55})`
+                        : `rgba(232, 121, 86, ${0.42 + n.macFlash * 0.52})`;
+                    hCtx.shadowBlur = 14;
+                    hCtx.shadowColor = heroPhase === 'H' ? '#F59E0B' : '#E87956';
+                } else {
+                    hCtx.fillStyle = heroPhase === 'H'
+                        ? 'rgba(245, 158, 11, 0.24)'
+                        : 'rgba(232, 121, 86, 0.22)';
+                }
+                hCtx.fill();
+                hCtx.strokeStyle = n.macFlash > 0.15 ? '#FAF6F1' : 'rgba(243, 213, 181, 0.62)';
+                hCtx.lineWidth = 1.1;
+                hCtx.stroke();
+                hCtx.shadowBlur = 0;
+            });
+
+            // Render Gliding 2D Packets on Top Tier (Strictly Horizontal during H-PASS, Strictly Vertical during V-PASS)
+            if (!isLatchFlash) {
+                hCtx.save();
+                hCtx.globalCompositeOperation = 'lighter';
+                if (heroPhase === 'H') {
+                    // Sweep across X-axis (gx -> gx + 1) along all 4 rows
+                    for (let gy = 0; gy < H_GRID; gy++) {
+                        for (let gx = -1; gx < H_GRID - 1; gx++) {
+                            const curX = gx + glideT;
+                            const tailX = Math.max(gx, curX - 0.42);
+                            const nRef = getHeroNode(Math.max(0, gx), gy);
+                            const zH = tierGap + nRef.zOffset * 0.95 + 3;
+                            const pHead = projectHeroIso(curX, gy, zH);
+                            const pTail = projectHeroIso(tailX, gy, zH);
+
+                            const grad = hCtx.createLinearGradient(pTail.x, pTail.y, pHead.x, pHead.y);
+                            grad.addColorStop(0, 'rgba(245, 158, 11, 0)');
+                            grad.addColorStop(1, 'rgba(243, 213, 181, 1)');
+                            hCtx.beginPath();
+                            hCtx.moveTo(pTail.x, pTail.y);
+                            hCtx.lineTo(pHead.x, pHead.y);
+                            hCtx.strokeStyle = grad;
+                            hCtx.lineWidth = 3.2;
+                            hCtx.lineCap = 'round';
+                            hCtx.stroke();
+
+                            hCtx.beginPath();
+                            hCtx.arc(pHead.x, pHead.y, 3.2, 0, Math.PI * 2);
+                            hCtx.fillStyle = '#FAF6F1';
+                            hCtx.fill();
+                        }
+                    }
+                } else {
+                    // Sweep down Y-axis (gy -> gy + 1) along all 4 columns
+                    for (let gx = 0; gx < H_GRID; gx++) {
+                        for (let gy = -1; gy < H_GRID - 1; gy++) {
+                            const curY = gy + glideT;
+                            const tailY = Math.max(gy, curY - 0.42);
+                            const nRef = getHeroNode(gx, Math.max(0, gy));
+                            const zH = tierGap + nRef.zOffset * 0.95 + 3;
+                            const pHead = projectHeroIso(gx, curY, zH);
+                            const pTail = projectHeroIso(gx, tailY, zH);
+
+                            const grad = hCtx.createLinearGradient(pTail.x, pTail.y, pHead.x, pHead.y);
+                            grad.addColorStop(0, 'rgba(232, 121, 86, 0)');
+                            grad.addColorStop(1, 'rgba(243, 213, 181, 1)');
+                            hCtx.beginPath();
+                            hCtx.moveTo(pTail.x, pTail.y);
+                            hCtx.lineTo(pHead.x, pHead.y);
+                            hCtx.strokeStyle = grad;
+                            hCtx.lineWidth = 3.2;
+                            hCtx.lineCap = 'round';
+                            hCtx.stroke();
+
+                            hCtx.beginPath();
+                            hCtx.arc(pHead.x, pHead.y, 3.2, 0, Math.PI * 2);
+                            hCtx.fillStyle = '#F3D5B5';
+                            hCtx.fill();
+                        }
+                    }
+                }
+                hCtx.restore();
+            }
+        }
+
+        // Hero Pointer Interactions
+        heroCanvas.addEventListener('mousemove', e => {
+            const rect = heroCanvas.getBoundingClientRect();
+            heroPointer.x = e.clientX - rect.left;
+            heroPointer.y = e.clientY - rect.top;
+            heroPointer.normX = ((heroPointer.x / hW) - 0.5) * 2;
+            heroPointer.normY = ((heroPointer.y / hH) - 0.5) * 2;
+            heroPointer.active = true;
+        });
+        heroCanvas.addEventListener('mouseleave', () => { heroPointer.active = false; });
+        heroCanvas.addEventListener('click', () => { injectHeroBurst(1.5, 1.5); });
+        heroCanvas.addEventListener('touchstart', () => { injectHeroBurst(1.5, 1.5); }, { passive: true });
+
+        // =====================================================================
+        // 2. DEDICATED INTERACTIVE 2D P2P DMA -> GPU 4x4 SYSTOLIC ARRAY SIMULATOR
+        //    Strictly Alternating: Phase 1 Horizontal (->) -> Phase 2 Vertical (v)
+        // =====================================================================
+        const sCanvas = document.getElementById('p2pStudioCanvas');
+        const sCtx = sCanvas.getContext('2d');
+        let sW = 0, sH = 0;
+
+        const sim = {
+            path: 'p2p',             // 'p2p' | 'legacy'
+            workload: 'alt2d',       // 'alt2d' | 'moe'
+            precision: 'FP8',        // 'FP8' | 'BF16' | 'INT4'
+            playing: true,
+            steppingSingle: false,   // True when user clicks "Step +1 Phase (H <-> V)"
+            speed: 1,                // 0.5 | 1 | 2
+            cycle: 1,
+            phase: 'H',              // 'H' (Horizontal Row Shift) | 'V' (Vertical Col Shift)
+            phaseT: 0,               // 0..1 inside active phase (0..0.74 glide, 0.74..1.0 MAC/ACC latch)
+            stalled: false,
+            stallCounter: 0,
+            tileCounter: 1,
+            shadowProgress: 0.42,
+            swapFlash: 0,
+            // 4x4 PE data registers (tracks shifting H-tokens and V-weights/psums!)
+            hTokens: [],
+            vTokens: [],
+            accCounts: [],
+            selectedStage: 'pes',
+            hoveredStage: null,
+            stageRects: {}
+        };
+
+        const precConfig = {
+            FP8:  { tag: 'FP8',  p2pBw: 56.8,  legBw: 16.4, hostBw: 44.2, shadowStep: 0.16 },
+            BF16: { tag: 'BF16', p2pBw: 28.4,  legBw: 11.2, hostBw: 31.6, shadowStep: 0.12 },
+            INT4: { tag: 'INT4', p2pBw: 113.6, legBw: 21.8, hostBw: 58.4, shadowStep: 0.22 }
+        };
+
+        const stageDetails = {
+            nand: {
+                badge: 'STAGE 01 // 3D TENSOR-FLASH BANKS',
+                title: '4-Channel Parallel 3D NAND Die Banks (CH0..CH3)',
+                desc: 'Interleaved 3D NAND channels stream quantized weight and activation pages concurrently at full Gen6 line rate, keeping dual-axis BAR1 queues saturated without die-read stalls.'
+            },
+            crossbar: {
+                badge: 'STAGE 02 // LATTICE P2P CROSSBAR & DMA ENGINE',
+                title: 'Anodized-Copper Crossbar & Inline FP8/INT4 Unpack Engine',
+                desc: 'On-drive hardware dequantization and tile swizzling converts storage pages directly into GPU-native 2D systolic row and column operands, routed over PCIe Gen6 BAR1 while bypassing Host CPU/DRAM.'
+            },
+            hbus: {
+                badge: 'STAGE 03 // 2D H-PASS ROW INJECTOR BUS (→)',
+                title: 'Horizontal Pass Row-Injector Bus (A0..A3 →)',
+                desc: 'During Phase 1 (H-PASS →), the P2P BAR1 highway injects fresh activation/row tokens (A0..A3) into Column 0 while every PE shifts its horizontal operand right (c → c+1) in lockstep.'
+            },
+            vbus: {
+                badge: 'STAGE 04 // 2D V-PASS COLUMN INJECTOR BUS (↓)',
+                title: 'Vertical Pass Column-Injector Bus (W0..W3 ↓)',
+                desc: 'During Phase 2 (V-PASS ↓), the P2P BAR1 highway injects fresh weight/column slices (W0..W3) into Row 0 while partial sums cascade downward (r → r+1) and drain cleanly into the bottom HBM3e accumulator rail.'
+            },
+            pes: {
+                badge: 'STAGE 05 // GPU SYSTOLIC PEs',
+                title: '4×4 Double-Buffered Systolic Processing Elements (PE[0,0]..PE[3,3])',
+                desc: 'Sixteen MAC Processing Elements alternate strictly between Horizontal Row Shifts (→) and Vertical Column Cascades (↓). Each PE retains its active weight register (W_act) while background P2P DMA preloads W_next into shadow SRAM for zero-stall tile swaps.'
+            }
+        };
+
+        function initSimMatrices() {
+            sim.hTokens = [];
+            sim.vTokens = [];
+            sim.accCounts = [];
+            for (let r = 0; r < 4; r++) {
+                sim.hTokens[r] = [];
+                sim.vTokens[r] = [];
+                sim.accCounts[r] = [];
+                for (let c = 0; c < 4; c++) {
+                    sim.hTokens[r][c] = `A${r}.${(3 - c)}`;
+                    sim.vTokens[r][c] = `W${c}.${(3 - r)}`;
+                    sim.accCounts[r][c] = (r + c) % 4 + 1;
+                }
+            }
+        }
+
+        function resizeStudioCanvas() {
+            try {
+                const rect = sCanvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                sW = rect.width;
+                sH = rect.height;
+                sCanvas.width = sW * dpr;
+                sCanvas.height = sH * dpr;
+                sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            } catch (err) {
+                console.error('Studio canvas resize failed:', err);
+            }
+        }
+
+        function setStudioPath(path) {
+            sim.path = path;
+            const pBtn = document.getElementById('stPathP2p');
+            const lBtn = document.getElementById('stPathLegacy');
+            if (path === 'p2p') {
+                pBtn.className = 'flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-champagne via-amberMolten to-copper text-obsidian font-bold transition-all cursor-pointer text-[11px] sm:text-xs';
+                lBtn.className = 'flex-1 px-3 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer text-[11px] sm:text-xs';
+                sim.stalled = false;
+                sim.stallCounter = 0;
+            } else {
+                lBtn.className = 'flex-1 px-3 py-2 rounded-xl bg-rose-500/25 border border-rose-400/70 text-rose-200 font-bold transition-all cursor-pointer text-[11px] sm:text-xs';
+                pBtn.className = 'flex-1 px-3 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer text-[11px] sm:text-xs';
+            }
+            updateStudioTelemetry();
+        }
+
+        function setStudioWorkload(wl) {
+            sim.workload = wl;
+            const aBtn = document.getElementById('stWorkAlt');
+            const mBtn = document.getElementById('stWorkMoe');
+            if (wl === 'alt2d') {
+                aBtn.className = 'flex-1 px-2.5 py-2 rounded-xl bg-umber border border-amberMolten/55 text-champagne font-semibold transition-all cursor-pointer text-[11px]';
+                mBtn.className = 'flex-1 px-2.5 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer text-[11px]';
+            } else {
+                mBtn.className = 'flex-1 px-2.5 py-2 rounded-xl bg-umber border border-amberMolten/55 text-champagne font-semibold transition-all cursor-pointer text-[11px]';
+                aBtn.className = 'flex-1 px-2.5 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer text-[11px]';
+            }
+            updateStudioTelemetry();
+        }
+
+        function setStudioPrecision(prec) {
+            sim.precision = prec;
+            ['FP8', 'BF16', 'INT4'].forEach(p => {
+                const el = document.getElementById(`stPrec${p}`);
+                el.className = (p === prec)
+                    ? 'flex-1 px-2 py-2 rounded-xl bg-copper/30 border border-amberMolten/55 text-champagne font-bold transition-all cursor-pointer text-[11px]'
+                    : 'flex-1 px-2 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer text-[11px]';
+            });
+            updateStudioTelemetry();
+        }
+
+        function setStudioSpeed(spd) {
+            sim.speed = spd;
+            const map = { 0.5: 'stSpd05', 1: 'stSpd1', 2: 'stSpd2' };
+            Object.keys(map).forEach(k => {
+                const el = document.getElementById(map[k]);
+                el.className = (parseFloat(k) === spd)
+                    ? 'px-2.5 py-1 rounded-lg bg-amberMolten text-obsidian font-bold transition-all cursor-pointer text-[11px]'
+                    : 'px-2.5 py-1 rounded-lg text-taupe hover:text-ivory transition-all cursor-pointer text-[11px]';
+            });
+        }
+
+        function toggleStudioPlay() {
+            sim.steppingSingle = false;
+            sim.playing = !sim.playing;
+            document.getElementById('stPlayBtn').innerHTML = sim.playing ? '&#10074;&#10074; Pause' : '&#9654; Play';
+        }
+
+        // Step strictly +1 directional phase (Horizontal -> Vertical -> Horizontal), playing that single glide smoothly then pausing at latch
+        function stepOnePhase() {
+            completeCurrentPhaseShift();
+            sim.phaseT = 0.01;
+            sim.playing = false;
+            sim.steppingSingle = true;
+            document.getElementById('stPlayBtn').innerHTML = '&#9654; Play';
+            updateStudioTelemetry();
+        }
+
+        function resetStudio() {
+            sim.cycle = 1;
+            sim.phase = 'H';
+            sim.phaseT = 0;
+            sim.stalled = false;
+            sim.stallCounter = 0;
+            sim.tileCounter = 1;
+            sim.shadowProgress = 0.25;
+            sim.swapFlash = 0;
+            sim.steppingSingle = false;
+            initSimMatrices();
+            updateStudioTelemetry();
+        }
+
+        function inspectStage(key) {
+            sim.selectedStage = key;
+            const info = stageDetails[key];
+            document.getElementById('stageBadge').textContent = info.badge;
+            document.getElementById('stageTitle').textContent = info.title;
+            document.getElementById('stageDesc').textContent = info.desc;
+
+            const btns = {
+                nand: 'btnStageNand',
+                crossbar: 'btnStageCrossbar',
+                hbus: 'btnStageHbus',
+                vbus: 'btnStageVbus',
+                pes: 'btnStagePes'
+            };
+            Object.keys(btns).forEach(k => {
+                const el = document.getElementById(btns[k]);
+                el.className = (k === key)
+                    ? 'px-3 py-2 rounded-xl bg-amberMolten/20 border border-amberMolten text-champagne font-bold transition-all cursor-pointer'
+                    : 'px-3 py-2 rounded-xl bg-bronze border border-copper/30 text-taupe hover:text-ivory transition-all cursor-pointer';
+            });
+        }
+
+        // Commit discrete register shift at the end of each H or V pass and strictly alternate H <-> V
+        function completeCurrentPhaseShift() {
+            const pc = precConfig[sim.precision];
+
+            if (!sim.stalled) {
+                if (sim.phase === 'H') {
+                    // Shift all rows horizontally left-to-right (c -> c+1)
+                    for (let r = 0; r < 4; r++) {
+                        for (let c = 3; c >= 1; c--) {
+                            sim.hTokens[r][c] = sim.hTokens[r][c - 1];
+                        }
+                        sim.hTokens[r][0] = `A${r}.${(sim.cycle + r) % 9}`;
+                    }
+                } else {
+                    // Shift all columns vertically top-to-bottom (r -> r+1)
+                    for (let c = 0; c < 4; c++) {
+                        for (let r = 3; r >= 1; r--) {
+                            sim.vTokens[r][c] = sim.vTokens[r - 1][c];
+                            sim.accCounts[r][c] = (sim.accCounts[r][c] + 1) % 9 + 1;
+                        }
+                        sim.vTokens[0][c] = `W${c}.${(sim.cycle + c) % 9}`;
+                    }
+                }
+            }
+
+            // Advance Shadow Weight Prefetch (much faster in Zero-Copy P2P, starved in Legacy Host Bounce)
+            const fillDelta = sim.path === 'p2p'
+                ? (sim.workload === 'moe' ? pc.shadowStep * 1.3 : pc.shadowStep)
+                : pc.shadowStep * 0.35;
+            sim.shadowProgress += fillDelta;
+            if (sim.shadowProgress >= 1.0) {
+                sim.shadowProgress = 0.08;
+                sim.tileCounter++;
+                sim.swapFlash = 1.0;
+            }
+
+            // Flip phase strictly: H -> V -> H -> V
+            sim.phase = (sim.phase === 'H') ? 'V' : 'H';
+            sim.cycle++;
+
+            // In Legacy Host Bounce mode, periodically inject realistic Host DRAM stall bubbles
+            if (sim.path === 'legacy') {
+                sim.stallCounter++;
+                sim.stalled = (sim.stallCounter % 3 === 0);
+            } else {
+                sim.stalled = false;
+            }
+
+            updateStudioTelemetry();
+        }
+
+        function updateStudioTelemetry() {
+            const pc = precConfig[sim.precision];
+            const isP2p = sim.path === 'p2p';
+            const axisEl = document.getElementById('telAxis');
+            const phaseEl = document.getElementById('telPhase');
+            const utilEl = document.getElementById('telUtil');
+            const hostEl = document.getElementById('telHostTraffic');
+
+            if (sim.stalled) {
+                axisEl.innerHTML = '&#9888; STALL BUBBLE';
+                axisEl.className = 'mt-1 text-sm sm:text-base font-bold text-rose-400';
+            } else if (sim.phase === 'H') {
+                axisEl.innerHTML = '&rarr; HORIZONTAL';
+                axisEl.className = 'mt-1 text-sm sm:text-base font-bold text-amberMolten';
+            } else {
+                axisEl.innerHTML = '&darr; VERTICAL';
+                axisEl.className = 'mt-1 text-sm sm:text-base font-bold text-coral';
+            }
+
+            const pStr = sim.phase === 'H' ? 'H-Pass' : 'V-Pass';
+            phaseEl.innerHTML = `Cycle ${String(sim.cycle).padStart(2, '0')} &bull; ${pStr}`;
+            document.getElementById('telDmaBw').textContent = `${(isP2p ? pc.p2pBw : pc.legBw).toFixed(1)} GB/s`;
+
+            if (isP2p) {
+                utilEl.textContent = sim.workload === 'moe' ? '98.9%' : '99.4%';
+                utilEl.className = 'mt-1 text-sm sm:text-base font-bold text-emerald-300';
+                hostEl.textContent = '0.0 GB/s';
+                hostEl.className = 'mt-1 text-sm sm:text-base font-bold text-emerald-300';
+            } else {
+                utilEl.textContent = sim.stalled ? '0.0% STALL' : '38.6%';
+                utilEl.className = 'mt-1 text-sm sm:text-base font-bold text-rose-400';
+                hostEl.textContent = `${pc.hostBw.toFixed(1)} GB/s`;
+                hostEl.className = 'mt-1 text-sm sm:text-base font-bold text-rose-400';
+            }
+
+            const pct = Math.min(100, Math.round(sim.shadowProgress * 100));
+            document.getElementById('telShadowPct').textContent = `${pct}%`;
+            document.getElementById('telShadowBar').style.width = `${pct}%`;
+        }
+
+        function drawRRect(ctx, x, y, w, h, r, fill, stroke, lw = 1.2) {
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+            if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+        }
+
+        // Draw crisp small directional chevron ('right' or 'down')
+        function drawChevron(ctx, cx, cy, dir, size, color) {
+            ctx.save();
+            ctx.beginPath();
+            if (dir === 'right') {
+                ctx.moveTo(cx - size * 0.6, cy - size);
+                ctx.lineTo(cx + size * 0.6, cy);
+                ctx.lineTo(cx - size * 0.6, cy + size);
+            } else {
+                ctx.moveTo(cx - size, cy - size * 0.6);
+                ctx.lineTo(cx, cy + size * 0.6);
+                ctx.lineTo(cx + size, cy - size * 0.6);
+            }
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        let lastStudioTs = 0;
+
+        function renderStudioCanvas(ts) {
+            if (!lastStudioTs) lastStudioTs = ts;
+            const dt = Math.min(50, ts - lastStudioTs);
+            lastStudioTs = ts;
+
+            const basePhaseMs = 1100; // ~1.1s at 1x speed
+            if (sim.playing) {
+                sim.phaseT += (dt * sim.speed) / basePhaseMs;
+                if (sim.phaseT >= 1.0) {
+                    sim.phaseT -= 1.0;
+                    completeCurrentPhaseShift();
+                }
+            } else if (sim.steppingSingle) {
+                sim.phaseT += dt / 950;
+                if (sim.phaseT >= 0.88) {
+                    sim.phaseT = 0.88;
+                    sim.steppingSingle = false; // Hold neatly on latch highlight for inspection
+                }
+            }
+
+            if (sim.swapFlash > 0) sim.swapFlash = Math.max(0, sim.swapFlash - dt * 0.0022);
+
+            sCtx.clearRect(0, 0, sW, sH);
+
+            const isCompact = sW < 760;
+            const isP2p = sim.path === 'p2p';
+            const isH = sim.phase === 'H';
+            const glideT = Math.min(1, sim.phaseT / 0.74); // 0..0.74 glide across conduits, 0.74..1.0 PE latch flash
+            const latchPulse = sim.phaseT > 0.74 ? Math.sin(((sim.phaseT - 0.74) / 0.26) * Math.PI) : 0;
+            const pc = precConfig[sim.precision];
+            const pad = isCompact ? 12 : 18;
+
+            // =================================================================
+            // TOP CANVAS PHASE BANNER (UNMISTAKABLE 2D PHASE CALLOUT)
+            // =================================================================
+            const bannerH = 34;
+            const bannerY = pad;
+            const bannerW = sW - pad * 2;
+            const pillW = Math.min(isCompact ? bannerW : 390, bannerW);
+            const pillX = pad;
+
+            let pillBg, pillStroke, pillTxt, pillColor;
+            if (sim.stalled) {
+                pillBg = 'rgba(159, 18, 57, 0.42)';
+                pillStroke = '#FB7185';
+                pillColor = '#FECDD3';
+                pillTxt = 'STALL BUBBLE // WAITING ON HOST DRAM BOUNCE';
+            } else if (isH) {
+                pillBg = 'rgba(245, 158, 11, 0.22)';
+                pillStroke = '#F59E0B';
+                pillColor = '#F3D5B5';
+                pillTxt = 'PHASE 1/2: HORIZONTAL PASS (ROW SHIFT →)';
+            } else {
+                pillBg = 'rgba(232, 121, 86, 0.24)';
+                pillStroke = '#E87956';
+                pillColor = '#F3D5B5';
+                pillTxt = 'PHASE 2/2: VERTICAL PASS (COL SHIFT ↓)';
+            }
+
+            drawRRect(sCtx, pillX, bannerY, pillW, bannerH, 10, pillBg, pillStroke, 1.5);
+            sCtx.font = `700 ${isCompact ? 10 : 11}px "JetBrains Mono", monospace`;
+            sCtx.fillStyle = pillColor;
+            sCtx.textAlign = 'center';
+            sCtx.fillText(pillTxt, pillX + pillW * 0.5, bannerY + 21);
+
+            // Right-side compact legend (Desktop/Tablet)
+            if (!isCompact) {
+                const legX = pillX + pillW + 16;
+                sCtx.textAlign = 'left';
+                sCtx.font = '600 10px "JetBrains Mono", monospace';
+                sCtx.fillStyle = isH ? '#F59E0B' : 'rgba(168, 156, 146, 0.55)';
+                sCtx.fillText('● H-PASS (→ Row Activations)', legX, bannerY + 14);
+                sCtx.fillStyle = !isH ? '#E87956' : 'rgba(168, 156, 146, 0.55)';
+                sCtx.fillText('● V-PASS (↓ Col Weights / Psums)', legX, bannerY + 28);
+
+                // Phase progress micro-bar on far right
+                const pbW = 120;
+                const pbX = sW - pad - pbW;
+                sCtx.textAlign = 'right';
+                sCtx.fillStyle = '#A89C92';
+                sCtx.fillText(sim.phaseT > 0.74 ? (isH ? 'MAC LATCH' : 'ACC += A×W') : '2D SHIFTING', sW - pad, bannerY + 13);
+                drawRRect(sCtx, pbX, bannerY + 20, pbW, 6, 3, 'rgba(20, 15, 12, 0.9)', 'rgba(217, 119, 54, 0.35)', 1);
+                drawRRect(sCtx, pbX, bannerY + 20, pbW * Math.min(1, sim.phaseT), 6, 3, isH ? '#F59E0B' : '#E87956', null);
+            }
+
+            // =================================================================
+            // RESPONSIVE ZONES: STORAGE PIPELINE + P2P FABRIC + 4x4 GPU SYSTOLIC
+            // =================================================================
+            const contentY = bannerY + bannerH + 14;
+            const contentH = sH - contentY - pad;
+            let nandBox, crossBox, fabricBox, gpuBox;
+
+            if (!isCompact) {
+                const innerW = sW - pad * 2;
+                const gap = 16;
+                const colAW = Math.max(150, innerW * 0.175);
+                const colBW = Math.max(185, innerW * 0.215);
+                const colCW = innerW - colAW - colBW - gap * 2;
+
+                const halfH = (contentH - 12) * 0.5;
+                nandBox   = { x: pad, y: contentY, w: colAW, h: halfH };
+                crossBox  = { x: pad, y: contentY + halfH + 12, w: colAW, h: halfH };
+                fabricBox = { x: pad + colAW + gap, y: contentY, w: colBW, h: contentH };
+                gpuBox    = { x: pad + colAW + colBW + gap * 2, y: contentY, w: colCW, h: contentH };
+            } else {
+                const innerW = sW - pad * 2;
+                const topH = 228;
+                const halfW = (innerW - 10) * 0.5;
+                nandBox   = { x: pad, y: contentY, w: halfW, h: 110 };
+                crossBox  = { x: pad, y: contentY + 118, w: halfW, h: 110 };
+                fabricBox = { x: pad + halfW + 10, y: contentY, w: halfW, h: topH };
+                gpuBox    = { x: pad, y: contentY + topH + 14, w: innerW, h: contentH - topH - 14 };
+            }
+
+            const stageStroke = (key) =>
+                (sim.selectedStage === key || sim.hoveredStage === key)
+                    ? '#F59E0B'
+                    : 'rgba(217, 119, 54, 0.32)';
+
+            // =================================================================
+            // LEFT-TOP: 3D TENSOR-FLASH BANKS (4 CHANNELS)
+            // =================================================================
+            drawRRect(sCtx, nandBox.x, nandBox.y, nandBox.w, nandBox.h, 14, 'rgba(20, 15, 12, 0.92)', stageStroke('nand'), 1.3);
+            sCtx.textAlign = 'left';
+            sCtx.font = '700 9.5px "JetBrains Mono", monospace';
+            sCtx.fillStyle = '#D97736';
+            sCtx.fillText('3D TENSOR-FLASH', nandBox.x + 11, nandBox.y + 19);
+
+            const chTop = nandBox.y + 28;
+            const chGap = 5;
+            const chH = (nandBox.h - 36 - chGap * 3) / 4;
+            for (let ch = 0; ch < 4; ch++) {
+                const cy = chTop + ch * (chH + chGap);
+                const active = ((sim.cycle + ch) % 2 === 0);
+                drawRRect(
+                    sCtx, nandBox.x + 10, cy, nandBox.w - 20, chH, 6,
+                    active ? 'rgba(217, 119, 54, 0.25)' : 'rgba(11, 8, 6, 0.85)',
+                    active ? '#F59E0B' : 'rgba(217, 119, 54, 0.28)', 1
+                );
+                sCtx.font = '600 9px "JetBrains Mono", monospace';
+                sCtx.fillStyle = active ? '#F3D5B5' : '#A89C92';
+                sCtx.fillText(`NAND CH${ch}`, nandBox.x + 16, cy + chH * 0.5 + 3);
+                sCtx.textAlign = 'right';
+                sCtx.fillStyle = active ? '#F59E0B' : 'rgba(168, 156, 146, 0.45)';
+                sCtx.fillText(isH ? `A${ch}` : `W${ch}`, nandBox.x + nandBox.w - 16, cy + chH * 0.5 + 3);
+                sCtx.textAlign = 'left';
+            }
+
+            // Vertical feed arrow NAND -> Crossbar
+            sCtx.beginPath();
+            sCtx.moveTo(nandBox.x + nandBox.w * 0.5, nandBox.y + nandBox.h);
+            sCtx.lineTo(crossBox.x + crossBox.w * 0.5, crossBox.y);
+            sCtx.strokeStyle = '#F59E0B';
+            sCtx.lineWidth = 2;
+            sCtx.stroke();
+
+            // =================================================================
+            // LEFT-BOTTOM: LATTICE P2P CROSSBAR & HW UNPACK ENGINE
+            // =================================================================
+            drawRRect(sCtx, crossBox.x, crossBox.y, crossBox.w, crossBox.h, 14, 'rgba(26, 19, 14, 0.92)', stageStroke('crossbar'), 1.3);
+            sCtx.textAlign = 'left';
+            sCtx.font = '700 9.5px "JetBrains Mono", monospace';
+            sCtx.fillStyle = '#F59E0B';
+            sCtx.fillText('LATTICE CROSSBAR', crossBox.x + 11, crossBox.y + 19);
+
+            const crCx = crossBox.x + crossBox.w * 0.5;
+            const crCy = crossBox.y + crossBox.h * 0.54;
+            // Subtle copper crossbar lattice X visual
+            sCtx.beginPath();
+            sCtx.moveTo(crossBox.x + 16, crCy - 18);
+            sCtx.lineTo(crossBox.x + crossBox.w - 16, crCy + 18);
+            sCtx.moveTo(crossBox.x + crossBox.w - 16, crCy - 18);
+            sCtx.lineTo(crossBox.x + 16, crCy + 18);
+            sCtx.strokeStyle = 'rgba(217, 119, 54, 0.35)';
+            sCtx.lineWidth = 1.4;
+            sCtx.stroke();
+
+            drawRRect(sCtx, crCx - 54, crCy - 20, 108, 40, 8, 'rgba(11, 8, 6, 0.9)', '#D97736', 1.1);
+            sCtx.textAlign = 'center';
+            sCtx.font = '700 9px "JetBrains Mono", monospace';
+            sCtx.fillStyle = '#F3D5B5';
+            sCtx.fillText('DMA + SWIZZLE', crCx, crCy - 4);
+            sCtx.fillStyle = '#F59E0B';
+            sCtx.fillText(`${pc.tag} • 2D TILE`, crCx, crCy + 10);
+
+            // =================================================================
+            // MIDDLE FABRIC: PCIE GEN6 P2P BAR1 HIGHWAY vs HOST CPU / DRAM RAIL
+            // =================================================================
+            drawRRect(sCtx, fabricBox.x, fabricBox.y, fabricBox.w, fabricBox.h, 14, 'rgba(18, 13, 10, 0.88)', 'rgba(217, 119, 54, 0.3)', 1.2);
+            sCtx.textAlign = 'left';
+            sCtx.font = '700 9.5px "JetBrains Mono", monospace';
+            sCtx.fillStyle = isP2p ? '#F59E0B' : '#FB7185';
+            sCtx.fillText('PCIE GEN6 FABRIC', fabricBox.x + 12, fabricBox.y + 19);
+
+            // Upper Block: HOST CPU / SYSTEM DRAM RAIL
+            const hostH = isCompact ? 80 : fabricBox.h * 0.31;
+            const hostBox = { x: fabricBox.x + 12, y: fabricBox.y + 32, w: fabricBox.w - 24, h: hostH };
+
+            if (isP2p) {
+                sCtx.save();
+                sCtx.setLineDash([5, 4]);
+                drawRRect(sCtx, hostBox.x, hostBox.y, hostBox.w, hostBox.h, 10, 'rgba(12, 9, 8, 0.6)', 'rgba(168, 156, 146, 0.28)', 1.1);
+                sCtx.setLineDash([]);
+                sCtx.textAlign = 'center';
+                sCtx.font = '600 9.5px "JetBrains Mono", monospace';
+                sCtx.fillStyle = 'rgba(168, 156, 146, 0.56)';
+                sCtx.fillText('HOST CPU / DRAM', hostBox.x + hostBox.w * 0.5, hostBox.y + hostBox.h * 0.42);
+                const bpW = Math.min(116, hostBox.w - 14);
+                drawRRect(sCtx, hostBox.x + (hostBox.w - bpW) * 0.5, hostBox.y + hostBox.h * 0.56, bpW, 18, 9, 'rgba(16, 185, 129, 0.14)', 'rgba(110, 231, 183, 0.55)', 1);
+                sCtx.font = '700 8.5px "JetBrains Mono", monospace';
+                sCtx.fillStyle = '#6EE7B7';
+                sCtx.fillText('BYPASSED • 0 GB/s', hostBox.x + hostBox.w * 0.5, hostBox.y + hostBox.h * 0.56 + 12);
+                sCtx.restore();
+            } else {
+                const warnP = 0.65 + Math.sin(ts * 0.009) * 0.35;
+                drawRRect(sCtx, hostBox.x, hostBox.y, hostBox.w, hostBox.h, 10, `rgba(136, 19, 55, ${0.32 + warnP * 0.18})`, '#FB7185', 1.6);
+                sCtx.textAlign = 'center';
+                sCtx.font = '700 9.5px "JetBrains Mono", monospace';
+                sCtx.fillStyle = '#FECDD3';
+                sCtx.fillText('HOST CPU / DRAM', hostBox.x + hostBox.w * 0.5, hostBox.y + hostBox.h * 0.34);
+                sCtx.font = '700 8.5px "JetBrains Mono", monospace';
+                sCtx.fillStyle = '#FB7185';
+                sCtx.fillText('CONGESTED BOUNCE', hostBox.x + hostBox.w * 0.5, hostBox.y + hostBox.h * 0.56);
+                // Animated Congestion Queue Bar
+                const qW = hostBox.w - 22;
+                const qX = hostBox.x + 11;
+                const qY = hostBox.y + hostBox.h - 15;
+                drawRRect(sCtx, qX, qY, qW, 6, 3, 'rgba(11, 8, 6, 0.85)', null);
+                drawRRect(sCtx, qX, qY, qW * (0.7 + Math.sin(ts * 0.007) * 0.22), 6, 3, '#FB7185', null);
+            }
+
+            // Lower Block: DIRECT P2P BAR1 HIGHWAY
+            const p2pY = isCompact ? fabricBox.y + 128 : fabricBox.y + fabricBox.h * 0.54;
+            const p2pH = isCompact ? 86 : fabricBox.h * 0.36;
+            const p2pBox = { x: fabricBox.x + 12, y: p2pY, w: fabricBox.w - 24, h: p2pH };
+
+            drawRRect(
+                sCtx, p2pBox.x, p2pBox.y, p2pBox.w, p2pBox.h, 10,
+                isP2p ? 'rgba(245, 158, 11, 0.16)' : 'rgba(20, 15, 12, 0.45)',
+                isP2p ? (isH ? '#F59E0B' : '#E87956') : 'rgba(168, 156, 146, 0.25)',
+                isP2p ? 1.8 : 1
+            );
+            sCtx.textAlign = 'center';
+            sCtx.font = '700 9.5px "JetBrains Mono", monospace';
+            sCtx.fillStyle = isP2p ? '#F3D5B5' : 'rgba(168, 156, 146, 0.45)';
+            sCtx.fillText('DIRECT P2P BAR1', p2pBox.x + p2pBox.w * 0.5, p2pBox.y + p2pBox.h * 0.36);
+            sCtx.font = '600 8.5px "JetBrains Mono", monospace';
+            sCtx.fillStyle = isP2p ? (isH ? '#F59E0B' : '#E87956') : 'rgba(168, 156, 146, 0.35)';
+            sCtx.fillText(isP2p ? `${pc.p2pBw} GB/s DIRECT` : 'P2P BYPASSED', p2pBox.x + p2pBox.w * 0.5, p2pBox.y + p2pBox.h * 0.58);
+            if (!isCompact && isP2p) {
+                sCtx.font = '600 8px "JetBrains Mono", monospace';
+                sCtx.fillStyle = '#A89C92';
+                sCtx.fillText(isH ? 'FEEDING → ROW BUS' : 'FEEDING ↓ COL BUS', p2pBox.x + p2pBox.w * 0.5, p2pBox.y + p2pBox.h * 0.78);
+            }
+
+            // =================================================================
+            // RIGHT: 2D GPU 4x4 SYSTOLIC ARRAY (16 PEs + H-ROW BUS + V-COL BUS + HBM3e)
+            // =================================================================
+            drawRRect(sCtx, gpuBox.x, gpuBox.y, gpuBox.w, gpuBox.h, 16, 'rgba(18, 13, 10, 0.94)', stageStroke('pes'), 1.5);
+            sCtx.textAlign = 'left';
+            sCtx.font = '700 10px "JetBrains Mono", monospace';
+            sCtx.fillStyle = '#F3D5B5';
+            sCtx.fillText('GPU 4×4 SYSTOLIC ARRAY (2D)', gpuBox.x + 14, gpuBox.y + 20);
+
+            sCtx.textAlign = 'right';
+            sCtx.font = '700 9.5px "JetBrains Mono", monospace';
+            sCtx.fillStyle = sim.stalled ? '#FB7185' : (isH ? '#F59E0B' : '#E87956');
+            const badgeTile = sim.workload === 'moe' ? `EXP_${String((sim.tileCounter % 8) + 1).padStart(2, '0')}` : `TILE_${String(sim.tileCounter).padStart(2, '0')}`;
+            sCtx.fillText(sim.stalled ? 'BUBBLE STALL' : `${badgeTile} [${pc.tag}]`, gpuBox.x + gpuBox.w - 14, gpuBox.y + 20);
+
+            // Compute exact non-overlapping geometry inside GPU Box
+            const rowBusW = isCompact ? 46 : 64;
+            const colBusH = 26;
+            const hbmH = 28;
+            const gpuPadL = 12;
+            const gpuPadR = 14;
+            const colBusX = gpuBox.x + gpuPadL + rowBusW + 14;
+            const colBusY = gpuBox.y + 30;
+            const gridW = gpuBox.x + gpuBox.w - gpuPadR - colBusX;
+
+            const gridX = colBusX;
+            const gridY = colBusY + colBusH + 18;
+            const hbmY = gpuBox.y + gpuBox.h - hbmH - 10;
+            const gridH = hbmY - gridY - 18;
+
+            const gapX = isCompact ? 12 : 24;
+            const gapY = isCompact ? 12 : 20;
+            const cellW = (gridW - gapX * 3) / 4;
+            const cellH = (gridH - gapY * 3) / 4;
+
+            // Hitboxes for clickable stage callout inspector
+            const rowBusRect = { x: gpuBox.x + gpuPadL, y: gridY, w: rowBusW, h: gridH };
+            const colBusRect = { x: colBusX, y: colBusY, w: gridW, h: colBusH };
+            sim.stageRects = {
+                nand: nandBox,
+                crossbar: crossBox,
+                hbus: rowBusRect,
+                vbus: colBusRect,
+                pes: { x: gridX, y: gridY, w: gridW, h: gridH }
+            };
+
+            // -----------------------------------------------------------------
+            // CONNECTING PCIe P2P / LEGACY ROUTING CONDUITS (Desktop Horizontal)
+            // -----------------------------------------------------------------
+            if (!isCompact) {
+                const srcPt = { x: crossBox.x + crossBox.w, y: crossBox.y + crossBox.h * 0.5 };
+                const activeMid = isP2p
+                    ? { x: p2pBox.x + p2pBox.w, y: p2pBox.y + p2pBox.h * 0.5 }
+                    : { x: hostBox.x + hostBox.w, y: hostBox.y + hostBox.h * 0.5 };
+                const inMid = isP2p
+                    ? { x: p2pBox.x, y: p2pBox.y + p2pBox.h * 0.5 }
+                    : { x: hostBox.x, y: hostBox.y + hostBox.h * 0.5 };
+
+                // Crossbar -> Active Switch Block
+                sCtx.beginPath();
+                sCtx.moveTo(srcPt.x, srcPt.y);
+                sCtx.bezierCurveTo(srcPt.x + 14, srcPt.y, inMid.x - 14, inMid.y, inMid.x, inMid.y);
+                sCtx.strokeStyle = isP2p ? '#F59E0B' : '#FB7185';
+                sCtx.lineWidth = 2.4;
+                sCtx.stroke();
+
+                // Switch Block -> Branch 1: Left Row-Injector Bus (H-PASS)
+                const hTarget = { x: rowBusRect.x, y: rowBusRect.y + rowBusRect.h * 0.5 };
+                sCtx.beginPath();
+                sCtx.moveTo(activeMid.x, activeMid.y);
+                sCtx.bezierCurveTo(activeMid.x + 22, activeMid.y, hTarget.x - 22, hTarget.y, hTarget.x, hTarget.y);
+                sCtx.strokeStyle = (!sim.stalled && isH)
+                    ? (isP2p ? '#F59E0B' : '#FB7185')
+                    : 'rgba(217, 119, 54, 0.22)';
+                sCtx.lineWidth = (!sim.stalled && isH) ? 2.6 : 1.2;
+                sCtx.stroke();
+
+                // Switch Block -> Branch 2: Top Column-Injector Bus (V-PASS)
+                const vTarget = { x: colBusRect.x, y: colBusRect.y + colBusRect.h * 0.5 };
+                sCtx.beginPath();
+                sCtx.moveTo(activeMid.x, activeMid.y);
+                sCtx.bezierCurveTo(activeMid.x + 24, activeMid.y - 60, vTarget.x - 42, vTarget.y, vTarget.x, vTarget.y);
+                sCtx.strokeStyle = (!sim.stalled && !isH)
+                    ? (isP2p ? '#E87956' : '#FB7185')
+                    : 'rgba(217, 119, 54, 0.22)';
+                sCtx.lineWidth = (!sim.stalled && !isH) ? 2.6 : 1.2;
+                sCtx.stroke();
+
+                // Animated feeder packet moving along the active branch toward Row or Col Injector
+                if (!sim.stalled) {
+                    const ft = glideT;
+                    let fx, fy;
+                    const dst = isH ? hTarget : vTarget;
+                    fx = activeMid.x + (dst.x - activeMid.x) * ft;
+                    fy = activeMid.y + (dst.y - activeMid.y) * ft;
+                    sCtx.beginPath();
+                    sCtx.arc(fx, fy, 4.2, 0, Math.PI * 2);
+                    sCtx.fillStyle = isH ? '#F59E0B' : '#E87956';
+                    sCtx.shadowBlur = 10;
+                    sCtx.shadowColor = isH ? '#F59E0B' : '#E87956';
+                    sCtx.fill();
+                    sCtx.shadowBlur = 0;
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // TOP BUS: 2D V-PASS COLUMN-INJECTOR BUS (W0..W3 ↓)
+            // -----------------------------------------------------------------
+            const vActive = !sim.stalled && !isH;
+            drawRRect(
+                sCtx, colBusRect.x, colBusRect.y, colBusRect.w, colBusRect.h, 8,
+                vActive ? 'rgba(232, 121, 86, 0.26)' : 'rgba(13, 9, 7, 0.85)',
+                vActive ? '#E87956' : stageStroke('vbus'),
+                vActive ? 1.8 : 1.1
+            );
+            sCtx.textAlign = 'center';
+            sCtx.font = `700 ${isCompact ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
+            sCtx.fillStyle = vActive ? '#FAF6F1' : '#A89C92';
+            sCtx.fillText(
+                vActive ? 'P2P DMA V-PASS COL INJECTOR (↓ ACTIVE)' : 'V-PASS COL INJECTOR (STANDBY)',
+                colBusRect.x + colBusRect.w * 0.5,
+                colBusRect.y + 16
+            );
+
+            // -----------------------------------------------------------------
+            // LEFT BUS: 2D H-PASS ROW-INJECTOR BUS (A0..A3 →)
+            // -----------------------------------------------------------------
+            const hActive = !sim.stalled && isH;
+            drawRRect(
+                sCtx, rowBusRect.x, rowBusRect.y, rowBusRect.w, rowBusRect.h, 8,
+                hActive ? 'rgba(245, 158, 11, 0.16)' : 'rgba(13, 9, 7, 0.85)',
+                hActive ? '#F59E0B' : stageStroke('hbus'),
+                hActive ? 1.8 : 1.1
+            );
+
+            for (let r = 0; r < 4; r++) {
+                const rowCy = gridY + r * (cellH + gapY) + cellH * 0.5;
+                const pillH = Math.min(24, cellH * 0.55);
+                drawRRect(
+                    sCtx, rowBusRect.x + 5, rowCy - pillH * 0.5, rowBusRect.w - 10, pillH, 6,
+                    hActive ? 'rgba(245, 158, 11, 0.30)' : 'rgba(20, 15, 12, 0.9)',
+                    hActive ? '#F3D5B5' : 'rgba(217, 119, 54, 0.32)', 1
+                );
+                sCtx.textAlign = 'center';
+                sCtx.font = `700 ${isCompact ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
+                sCtx.fillStyle = hActive ? '#FAF6F1' : '#A89C92';
+                sCtx.fillText(`A${r} →`, rowBusRect.x + rowBusRect.w * 0.5, rowCy + 3);
+
+                // Connector line Row Injector -> PE[r,0]
+                sCtx.beginPath();
+                sCtx.moveTo(rowBusRect.x + rowBusRect.w, rowCy);
+                sCtx.lineTo(gridX, rowCy);
+                sCtx.strokeStyle = hActive ? '#F59E0B' : 'rgba(217, 119, 54, 0.2)';
+                sCtx.lineWidth = hActive ? 2.2 : 1;
+                sCtx.stroke();
+            }
+
+            // -----------------------------------------------------------------
+            // INTER-PE HORIZONTAL (→) & VERTICAL (↓) CONDUITS + DIRECTIONAL CHEVRONS
+            // -----------------------------------------------------------------
+            // Horizontal Inter-PE Conduits (c -> c+1)
+            for (let r = 0; r < 4; r++) {
+                const cy = gridY + r * (cellH + gapY) + cellH * 0.5;
+                for (let c = 0; c < 3; c++) {
+                    const x1 = gridX + c * (cellW + gapX) + cellW;
+                    const x2 = x1 + gapX;
+                    sCtx.beginPath();
+                    sCtx.moveTo(x1, cy);
+                    sCtx.lineTo(x2, cy);
+                    sCtx.strokeStyle = hActive ? 'rgba(245, 158, 11, 0.85)' : 'rgba(168, 156, 146, 0.16)';
+                    sCtx.lineWidth = hActive ? 2.2 : 1.0;
+                    sCtx.stroke();
+
+                    if (hActive && gapX >= 14) {
+                        drawChevron(sCtx, (x1 + x2) * 0.5, cy, 'right', 3.5, '#F3D5B5');
+                    }
+                }
+            }
+
+            // Vertical Inter-PE Conduits (Col Bus -> Row 0 -> Row 1 -> Row 2 -> Row 3 -> HBM3e)
+            for (let c = 0; c < 4; c++) {
+                const cx = gridX + c * (cellW + gapX) + cellW * 0.5;
+
+                // Top Bus -> Row 0
+                sCtx.beginPath();
+                sCtx.moveTo(cx, colBusRect.y + colBusRect.h);
+                sCtx.lineTo(cx, gridY);
+                sCtx.strokeStyle = vActive ? 'rgba(232, 121, 86, 0.9)' : 'rgba(168, 156, 146, 0.16)';
+                sCtx.lineWidth = vActive ? 2.2 : 1.0;
+                sCtx.stroke();
+
+                // Between rows
+                for (let r = 0; r < 3; r++) {
+                    const y1 = gridY + r * (cellH + gapY) + cellH;
+                    const y2 = y1 + gapY;
+                    sCtx.beginPath();
+                    sCtx.moveTo(cx, y1);
+                    sCtx.lineTo(cx, y2);
+                    sCtx.strokeStyle = vActive ? 'rgba(232, 121, 86, 0.9)' : 'rgba(168, 156, 146, 0.16)';
+                    sCtx.lineWidth = vActive ? 2.2 : 1.0;
+                    sCtx.stroke();
+
+                    if (vActive && gapY >= 12) {
+                        drawChevron(sCtx, cx, (y1 + y2) * 0.5, 'down', 3.5, '#F3D5B5');
+                    }
+                }
+
+                // Row 3 -> Bottom HBM3e Output Rail
+                const yLast = gridY + 3 * (cellH + gapY) + cellH;
+                sCtx.beginPath();
+                sCtx.moveTo(cx, yLast);
+                sCtx.lineTo(cx, hbmY);
+                sCtx.strokeStyle = vActive ? 'rgba(232, 121, 86, 0.9)' : 'rgba(168, 156, 146, 0.16)';
+                sCtx.lineWidth = vActive ? 2.2 : 1.0;
+                sCtx.stroke();
+            }
+
+            // -----------------------------------------------------------------
+            // 4x4 PROCESSING ELEMENTS (PE[0,0]..PE[3,3])
+            // -----------------------------------------------------------------
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    const x = gridX + c * (cellW + gapX);
+                    const y = gridY + r * (cellH + gapY);
+
+                    let bg = 'rgba(22, 16, 13, 0.95)';
+                    let stroke = 'rgba(217, 119, 54, 0.36)';
+                    let lw = 1.2;
+
+                    if (sim.stalled) {
+                        bg = 'rgba(76, 15, 28, 0.72)';
+                        stroke = '#FB7185';
+                        lw = 1.5;
+                    } else if (sim.swapFlash > 0.18) {
+                        bg = `rgba(243, 213, 181, ${0.14 + sim.swapFlash * 0.25})`;
+                        stroke = '#F3D5B5';
+                        lw = 1.8;
+                    } else if (latchPulse > 0.08) {
+                        bg = isH
+                            ? `rgba(245, 158, 11, ${0.15 + latchPulse * 0.28})`
+                            : `rgba(232, 121, 86, ${0.16 + latchPulse * 0.30})`;
+                        stroke = isH ? '#F3D5B5' : '#F3D5B5';
+                        lw = 1.8;
+                    } else {
+                        stroke = isH ? 'rgba(245, 158, 11, 0.45)' : 'rgba(232, 121, 86, 0.48)';
+                    }
+
+                    drawRRect(sCtx, x, y, cellW, cellH, 9, bg, stroke, lw);
+
+                    // Top Left: PE[r,c]
+                    sCtx.textAlign = 'left';
+                    sCtx.font = `600 ${isCompact ? 8 : 8.5}px "JetBrains Mono", monospace`;
+                    sCtx.fillStyle = '#A89C92';
+                    sCtx.fillText(`PE${r}${c}`, x + 6, y + 12);
+
+                    // Top Right: W_act register tag
+                    sCtx.textAlign = 'right';
+                    sCtx.font = `700 ${isCompact ? 8 : 8.5}px "JetBrains Mono", monospace`;
+                    sCtx.fillStyle = sim.stalled ? '#FB7185' : '#F3D5B5';
+                    sCtx.fillText(sim.vTokens[r][c], x + cellW - 6, y + 12);
+
+                    // Center Operand / Compute Readout
+                    sCtx.textAlign = 'center';
+                    const midY = y + cellH * 0.56;
+                    if (sim.stalled) {
+                        sCtx.font = `700 ${isCompact ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
+                        sCtx.fillStyle = '#FB7185';
+                        sCtx.fillText('STALL', x + cellW * 0.5, midY);
+                    } else if (latchPulse > 0.15) {
+                        sCtx.font = `700 ${isCompact ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
+                        sCtx.fillStyle = '#FAF6F1';
+                        sCtx.fillText(isH ? 'MAC' : 'ACC += A×W', x + cellW * 0.5, midY);
+                    } else {
+                        sCtx.font = `700 ${isCompact ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
+                        sCtx.fillStyle = isH ? '#F59E0B' : '#E87956';
+                        sCtx.fillText(
+                            isH ? `${sim.hTokens[r][c]} →` : `↓ Acc:${sim.accCounts[r][c]}`,
+                            x + cellW * 0.5,
+                            midY
+                        );
+                    }
+
+                    // Bottom Micro-Bar: Background Shadow Weight Prefetch (W_next)
+                    const bPad = 6;
+                    const bW = cellW - bPad * 2;
+                    const bH = 4;
+                    const bY = y + cellH - 8;
+                    drawRRect(sCtx, x + bPad, bY, bW, bH, 2, 'rgba(11, 8, 6, 0.92)', null);
+                    const cellShadow = Math.max(0.06, Math.min(1, sim.shadowProgress - c * 0.03 + 0.04));
+                    drawRRect(
+                        sCtx, x + bPad, bY, bW * cellShadow, bH, 2,
+                        sim.stalled ? '#FB7185' : (cellShadow > 0.92 ? '#F3D5B5' : '#D97736'),
+                        null
+                    );
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // BOTTOM RAIL: HBM3e / OUTPUT ACCUMULATOR RAIL (C_out)
+            // -----------------------------------------------------------------
+            const drainGlow = vActive && latchPulse > 0.15;
+            drawRRect(
+                sCtx, gridX, hbmY, gridW, hbmH, 8,
+                drainGlow ? 'rgba(243, 213, 181, 0.22)' : 'rgba(28, 20, 14, 0.92)',
+                drainGlow ? '#F3D5B5' : 'rgba(243, 213, 181, 0.36)',
+                drainGlow ? 1.6 : 1.1
+            );
+            sCtx.textAlign = 'center';
+            sCtx.font = `700 ${isCompact ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
+            sCtx.fillStyle = drainGlow ? '#FAF6F1' : '#F3D5B5';
+            sCtx.fillText(
+                'HBM3e OUTPUT ACCUMULATOR RAIL  •  C_out [0..3]',
+                gridX + gridW * 0.5,
+                hbmY + 17
+            );
+
+            // -----------------------------------------------------------------
+            // GLIDING LUMINOUS 2D COMET PACKETS (STRICTLY H-PASS THEN V-PASS!)
+            // -----------------------------------------------------------------
+            if (!sim.stalled && sim.phaseT <= 0.76) {
+                sCtx.save();
+                sCtx.globalCompositeOperation = 'lighter';
+
+                if (isH) {
+                    // PHASE 1: HORIZONTAL GLIDE (Left Row-Injector -> Col 0, Col 0->1, Col 1->2, Col 2->3)
+                    for (let r = 0; r < 4; r++) {
+                        const cy = gridY + r * (cellH + gapY) + cellH * 0.5;
+                        for (let c = -1; c <= 2; c++) {
+                            const startX = (c === -1)
+                                ? rowBusRect.x + rowBusRect.w
+                                : gridX + c * (cellW + gapX) + cellW * 0.5;
+                            const endX = gridX + (c + 1) * (cellW + gapX) + cellW * 0.5;
+                            const px = startX + (endX - startX) * glideT;
+                            const tailX = Math.max(startX, px - (isCompact ? 18 : 30));
+
+                            const grad = sCtx.createLinearGradient(tailX, cy, px, cy);
+                            grad.addColorStop(0, 'rgba(245, 158, 11, 0)');
+                            grad.addColorStop(0.65, 'rgba(245, 158, 11, 0.85)');
+                            grad.addColorStop(1, 'rgba(250, 246, 241, 1)');
+                            sCtx.beginPath();
+                            sCtx.moveTo(tailX, cy);
+                            sCtx.lineTo(px, cy);
+                            sCtx.strokeStyle = grad;
+                            sCtx.lineWidth = 4;
+                            sCtx.lineCap = 'round';
+                            sCtx.stroke();
+
+                            sCtx.beginPath();
+                            sCtx.arc(px, cy, 4.2, 0, Math.PI * 2);
+                            sCtx.fillStyle = '#FAF6F1';
+                            sCtx.fill();
+                        }
+                    }
+                } else {
+                    // PHASE 2: VERTICAL GLIDE (Top Col-Injector -> Row 0, Row 0->1, 1->2, 2->3, Row 3 -> HBM3e)
+                    for (let c = 0; c < 4; c++) {
+                        const cx = gridX + c * (cellW + gapX) + cellW * 0.5;
+                        for (let r = -1; r <= 3; r++) {
+                            const startY = (r === -1)
+                                ? colBusRect.y + colBusRect.h
+                                : gridY + r * (cellH + gapY) + cellH * 0.5;
+                            const endY = (r === 3)
+                                ? hbmY + 4
+                                : gridY + (r + 1) * (cellH + gapY) + cellH * 0.5;
+                            const py = startY + (endY - startY) * glideT;
+                            const tailY = Math.max(startY, py - (isCompact ? 16 : 26));
+
+                            const grad = sCtx.createLinearGradient(cx, tailY, cx, py);
+                            grad.addColorStop(0, 'rgba(232, 121, 86, 0)');
+                            grad.addColorStop(0.65, 'rgba(232, 121, 86, 0.9)');
+                            grad.addColorStop(1, 'rgba(243, 213, 181, 1)');
+                            sCtx.beginPath();
+                            sCtx.moveTo(cx, tailY);
+                            sCtx.lineTo(cx, py);
+                            sCtx.strokeStyle = grad;
+                            sCtx.lineWidth = 4;
+                            sCtx.lineCap = 'round';
+                            sCtx.stroke();
+
+                            sCtx.beginPath();
+                            sCtx.arc(cx, py, 4.2, 0, Math.PI * 2);
+                            sCtx.fillStyle = '#F3D5B5';
+                            sCtx.fill();
+                        }
+                    }
+                }
+                sCtx.restore();
+            }
+        }
+
+        // Studio Canvas Click & Hover Stage Detection
+        function hitTestStage(mx, my) {
+            const keys = ['nand', 'crossbar', 'hbus', 'vbus', 'pes'];
+            for (const k of keys) {
+                const r = sim.stageRects[k];
+                if (r && mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) {
+                    return k;
+                }
+            }
+            return null;
+        }
+
+        sCanvas.addEventListener('mousemove', e => {
+            const rect = sCanvas.getBoundingClientRect();
+            sim.hoveredStage = hitTestStage(e.clientX - rect.left, e.clientY - rect.top);
+        });
+        sCanvas.addEventListener('mouseleave', () => { sim.hoveredStage = null; });
+        sCanvas.addEventListener('click', e => {
+            const rect = sCanvas.getBoundingClientRect();
+            const hit = hitTestStage(e.clientX - rect.left, e.clientY - rect.top);
+            if (hit) inspectStage(hit);
+        });
+
+        // =====================================================================
+        // 3. INTERACTIVE 3-LAYER HARDWARE ARCHITECTURE EXPLORER
+        // =====================================================================
+        const archLayers = [
+            {
+                badge: '01 // GPU SYSTOLIC INTERFACE',
+                title: 'Dual-Axis 2D BAR1 P2P & Inline Dequantizer',
+                pill: '0.28 µs Inline Unpack',
+                bullets: [
+                    'Dual-axis BAR1 scatter-gather queues feed GPU Row-Shift (→) and Col-Shift (↓) buffers independently.',
+                    'Inline hardware dequantizer unpacks INT4-AWQ and FP8-E4M3 directly into GPU-native 16×16 tile strides.',
+                    'Hardware doorbell synchronization overlaps shadow weight prefetching with active Tensor Core GEMMs.'
+                ],
+                s1: '2D BAR1 DMA + Unpack',
+                s2: '< 18 µs End-to-End',
+                s3: '0.0% Zero-Copy'
+            },
+            {
+                badge: '02 // LATTICE P2P CROSSBAR',
+                title: '64-Lane Non-Blocking Anodized-Copper Mesh',
+                pill: '64-Lane Torus Switch',
+                bullets: [
+                    'Non-blocking 64-lane internal fabric eliminates head-of-line blocking across concurrent MoE expert streams.',
+                    'Hardware QoS virtual lanes isolate latency-critical KV-cache reads from background checkpoint flushes.',
+                    'Full end-to-end CRC-64 protection and PCIe Gen6 FLIT-mode error recovery with zero bandwidth drop.'
+                ],
+                s1: '64-Lane Copper Mesh',
+                s2: '9.8 µs Crossbar Tail',
+                s3: 'Hardware QoS Lanes'
+            },
+            {
+                badge: '03 // ENTERPRISE 3D TENSOR-FLASH',
+                title: '32-Channel Interleaved 238-Layer 3D NAND',
+                pill: 'Up to 122.88 TB / Drive',
+                bullets: [
+                    '32-channel concurrent die interleaving sustains 28.4 GB/s continuous raw sequential reads per drive.',
+                    'Dedicated SLC hot-weight cache tier absorbs frequent LoRA adapter and active MoE router lookups.',
+                    'Enterprise tantalum capacitor PLP ensures full power-loss data integrity across 3.5 DWPD workloads.'
+                ],
+                s1: '32-CH Toggle 5.0 NAND',
+                s2: '28.4 GB/s Raw Read',
+                s3: 'PLP + 3.5 DWPD'
+            }
+        ];
+
+        function selectArchLayer(idx) {
+            const d = archLayers[idx];
+            document.getElementById('archDetailBadge').textContent = d.badge;
+            document.getElementById('archDetailTitle').textContent = d.title;
+            document.getElementById('archDetailPill').textContent = d.pill;
+            document.getElementById('archSpec1').textContent = d.s1;
+            document.getElementById('archSpec2').textContent = d.s2;
+            document.getElementById('archSpec3').textContent = d.s3;
+            document.getElementById('archBulletList').innerHTML = d.bullets
+                .map(b => `<li class="flex items-start gap-2.5"><span class="text-amberMolten font-mono">&rsaquo;</span><span>${b}</span></li>`)
+                .join('');
+
+            [0, 1, 2].forEach(i => {
+                const tab = document.getElementById(`archTab${i}`);
+                const svg = document.getElementById(`svgLayer${i}`);
+                if (i === idx) {
+                    tab.className = 'text-left p-5 rounded-2xl glass-card border-2 border-amberMolten transition-all cursor-pointer';
+                    svg.style.opacity = '1';
+                } else {
+                    tab.className = 'text-left p-5 rounded-2xl bg-bronze/80 border border-copper/25 hover:border-copper/55 transition-all cursor-pointer';
+                    svg.style.opacity = '0.45';
+                }
+            });
+        }
+
+        // =====================================================================
+        // 4. ARRAY SCALING BENCHMARK SIMULATOR (1x - 16x DRIVES)
+        // =====================================================================
+        const driveCounts = [1, 2, 4, 8, 16];
+        let benchWorkload = 'llm405';
+        let benchScaleIdx = 2; // 4x default
+
+        const benchSpecs = {
+            llm405: {
+                tlPerDrive: 28.4,
+                stdPerDrive: 9.6,
+                unit: 'GB/s',
+                metric2Label: '405B Checkpoint Load',
+                calcMetric2: (n) => `${(405 / (28.4 * n)).toFixed(2)} s`,
+                calcMetric2Sub: (n) => `vs ${(405 / (9.6 * n)).toFixed(2)} s Gen5 Bounce`,
+                note: (n, tl) => `${n}x TensorLattice Gen6 drive${n > 1 ? 's' : ''} restore a 405B FP8 checkpoint directly into GPU HBM3e at ${tl} GB/s—eliminating Host DRAM staging buffers.`
+            },
+            moe: {
+                tlPerDrive: 56.8,
+                stdPerDrive: 11.4,
+                unit: 'GB/s',
+                metric2Label: 'MoE Token TTFT',
+                calcMetric2: (n) => `${Math.max(4.2, (38 / Math.sqrt(n))).toFixed(1)} ms`,
+                calcMetric2Sub: (n) => `vs ${Math.max(24, (195 / Math.sqrt(n))).toFixed(0)} ms Legacy`,
+                note: (n, tl) => `${n}x TensorLattice Gen6 drive${n > 1 ? 's' : ''} stream FP8 MoE experts over 2D BAR1 queues at ${tl} GB/s effective bandwidth—overlapping shadow prefetches cleanly.`
+            },
+            rag: {
+                tlPerDrive: 2.4,
+                stdPerDrive: 0.62,
+                unit: 'M QPS',
+                metric2Label: 'p99 Vector TTFT',
+                calcMetric2: (n) => `${Math.max(1.4, (4.8 / Math.pow(n, 0.35))).toFixed(1)} ms`,
+                calcMetric2Sub: (n) => `vs ${Math.max(8.2, (22 / Math.pow(n, 0.3))).toFixed(1)} ms Legacy`,
+                note: (n, tl) => `${n}x TensorLattice Gen6 drive${n > 1 ? 's' : ''} traverse billion-scale HNSW indices at ${tl}M QPS with deterministic <18 µs BAR1 tail latency.`
+            },
+            iops: {
+                tlPerDrive: 6.8,
+                stdPerDrive: 2.1,
+                unit: 'M IOPS',
+                metric2Label: '4K Read Tail Latency',
+                calcMetric2: () => `14.2 µs`,
+                calcMetric2Sub: () => `vs 68.4 µs Gen5 Bounce`,
+                note: (n, tl) => `${n}x TensorLattice Gen6 drive${n > 1 ? 's' : ''} sustain ${tl}M 4K random IOPS across 64-lane internal crossbar channels without CPU interrupt storms.`
+            }
+        };
+
+        function updateBenchmarkUI() {
+            const n = driveCounts[benchScaleIdx];
+            const d = benchSpecs[benchWorkload];
+            const tlVal = (d.tlPerDrive * n).toFixed(1);
+            const stdVal = (d.stdPerDrive * n).toFixed(1);
+            const speedup = (d.tlPerDrive / d.stdPerDrive).toFixed(2);
+            const capTb = (n * 61.44).toFixed(1);
+
+            document.getElementById('benchSlider').value = benchScaleIdx;
+            document.getElementById('benchScaleBadge').textContent = `${n}x Drive${n > 1 ? 's' : ''} • ${capTb} TB P2P Fabric`;
+            document.getElementById('benchTlVal').textContent = `${tlVal} ${d.unit}`;
+            document.getElementById('benchStdVal').textContent = `${stdVal} ${d.unit}`;
+
+            const stdPct = Math.max(12, Math.round((d.stdPerDrive / d.tlPerDrive) * 96));
+            document.getElementById('benchTlBar').style.width = '96%';
+            document.getElementById('benchStdBar').style.width = `${stdPct}%`;
+
+            document.getElementById('kpiSpeedup').textContent = `${speedup}x`;
+            document.getElementById('kpiMetric2Label').textContent = d.metric2Label;
+            document.getElementById('kpiMetric2Val').textContent = d.calcMetric2(n);
+            document.getElementById('kpiMetric2Sub').textContent = d.calcMetric2Sub(n);
+            document.getElementById('kpiAggThru').textContent = `${tlVal} ${d.unit}`;
+            document.getElementById('benchNote').textContent = d.note(n, tlVal);
+
+            for (let i = 0; i < 5; i++) {
+                const btn = document.getElementById(`scaleBtn${i}`);
+                btn.className = (i === benchScaleIdx)
+                    ? 'py-1.5 rounded-lg bg-amberMolten/20 border border-amberMolten text-champagne font-bold cursor-pointer'
+                    : 'py-1.5 rounded-lg bg-obsidian border border-copper/25 text-taupe hover:text-ivory cursor-pointer';
+            }
+        }
+
+        function setBenchWorkload(key) {
+            benchWorkload = key;
+            const map = { llm405: 'bTabLlm405', moe: 'bTabMoe', rag: 'bTabRag', iops: 'bTabIops' };
+            Object.keys(map).forEach(k => {
+                const el = document.getElementById(map[k]);
+                el.className = (k === key)
+                    ? 'px-3.5 py-2 rounded-xl bg-gradient-to-r from-champagne via-amberMolten to-copper text-obsidian font-bold transition-all cursor-pointer'
+                    : 'px-3.5 py-2 rounded-xl text-taupe hover:text-ivory transition-all cursor-pointer';
+            });
+            updateBenchmarkUI();
+        }
+
+        function setBenchScale(idx) {
+            benchScaleIdx = parseInt(idx, 10);
+            updateBenchmarkUI();
+        }
+
+        // =====================================================================
+        // 5. ENTERPRISE FORM-FACTOR SPECIFICATION MATRIX
+        // =====================================================================
+        const formFactorSpecs = {
+            e3s: {
+                subtitle: 'EDSFF E3.S 1T • 1U DENSE GPU BLADE',
+                title: 'TL-E3S-6400 Tensor-Flash',
+                badge: '7.5mm Copper Finned Chassis',
+                rows: [
+                    ['Usable Capacity', '30.72 TB / 61.44 TB', '238-layer Enterprise 3D TLC + dedicated SLC weight tier'],
+                    ['Sequential P2P Read', '28.4 GB/s Raw (56.8 GB/s FP8)', 'PCIe Gen6 x4/x8 direct BAR1 GPUDirect Storage'],
+                    ['2D DMA Queues', '128 H-Pass + 128 V-Pass Queues', 'Independent orthogonal Row/Column hardware doorbells'],
+                    ['BAR1 Tail Latency (p99)', '< 18 µs (14.2 µs typ.)', 'Zero Host CPU bounce or System DRAM staging'],
+                    ['Endurance (DWPD)', '3.0 DWPD (5-Year Enterprise)', 'Full power-loss capacitor protection (PLP)'],
+                    ['Thermal Envelope', '0°C – 70°C Operating', 'Anodized copper-alloy spreader for 1U high-airflow trays'],
+                    ['Power Draw', '9.5 W Idle / 22 W Active P2P', 'Dynamic PCIe Gen6 lane power scaling']
+                ]
+            },
+            u3: {
+                subtitle: 'U.3 15MM • DUAL-PORT ENTERPRISE REPOSITORY',
+                title: 'TL-U3-12800 Tensor-Flash',
+                badge: '15mm Dual-Port High-Capacity',
+                rows: [
+                    ['Usable Capacity', '61.44 TB / 122.88 TB', 'High-density 128 TB tier for multi-trillion parameter MoE weights'],
+                    ['Sequential P2P Read', '29.6 GB/s Raw (59.2 GB/s FP8)', 'Dual-port active-active PCIe Gen6 P2P switching'],
+                    ['2D DMA Queues', '256 H-Pass + 256 V-Pass Queues', 'Hardware-isolated virtual channels per GPU namespace'],
+                    ['BAR1 Tail Latency (p99)', '< 17 µs (13.6 µs typ.)', 'Deterministic 64-lane crossbar arbitration'],
+                    ['Endurance (DWPD)', '3.5 DWPD (5-Year Enterprise)', 'SLC-cached hot router and KV-cache tiers'],
+                    ['Thermal Envelope', '0°C – 70°C Operating', 'Integrated vapor-chamber copper thermal baseplate'],
+                    ['Power Draw', '11 W Idle / 25 W Active P2P', 'Hardware thermal throttling protection at 78°C']
+                ]
+            },
+            aic: {
+                subtitle: 'PCIE GEN6 X8 AIC • MAX SWITCH-FABRIC BANDWIDTH',
+                title: 'TL-AIC-X8PRO Tensor-Flash',
+                badge: 'HHHL Full-Copper Accelerator Card',
+                rows: [
+                    ['Usable Capacity', '61.44 TB / 122.88 TB', '32-channel interleaved Toggle 5.0 3D NAND array'],
+                    ['Sequential P2P Read', '32.0 GB/s Raw (64.0 GB/s FP8)', 'Line-rate PCIe Gen6 x8 (64 GT/s) + CXL 3.1 ready'],
+                    ['2D DMA Queues', '512 H-Pass + 512 V-Pass Queues', 'Hardware 2D systolic tile prefetch & swizzle scheduler'],
+                    ['BAR1 Tail Latency (p99)', '< 15 µs (11.8 µs typ.)', 'Direct GPU switch-fabric routing bypassing root complex'],
+                    ['Endurance (DWPD)', '5.0 DWPD (5-Year Enterprise)', 'Engineered for continuous checkpoint & RLHF training loops'],
+                    ['Thermal Envelope', '0°C – 65°C Operating', 'Machined solid-copper skived fin heatsink (HHHL)'],
+                    ['Power Draw', '14 W Idle / 35 W Active P2P', 'Auxiliary telemetry via SMBus / Redfish']
+                ]
+            }
+        };
+
+        function selectSpecTab(key) {
+            const spec = formFactorSpecs[key];
+            document.getElementById('specSubtitle').textContent = spec.subtitle;
+            document.getElementById('specModelTitle').textContent = spec.title;
+            document.getElementById('specFormBadge').textContent = spec.badge;
+
+            document.getElementById('specTableBody').innerHTML = spec.rows.map(([param, val, note]) => `
+                <tr class="hover:bg-umber/55 transition-colors">
+                    <td class="py-4 px-6 text-taupe font-medium">${param}</td>
+                    <td class="py-4 px-6 text-champagne font-bold">${val}</td>
+                    <td class="py-4 px-6 text-taupe font-sans text-xs hidden md:table-cell">${note}</td>
+                </tr>
+            `).join('');
+
+            const map = { e3s: 'specTabE3s', u3: 'specTabU3', aic: 'specTabAic' };
+            Object.keys(map).forEach(k => {
+                const el = document.getElementById(map[k]);
+                el.className = (k === key)
+                    ? 'px-3.5 py-2 rounded-xl bg-gradient-to-r from-champagne via-amberMolten to-copper text-obsidian font-bold cursor-pointer'
+                    : 'px-3.5 py-2 rounded-xl text-taupe hover:text-ivory cursor-pointer';
+            });
+        }
+
+        // =====================================================================
+        // 6. PRODUCTION SDK & CLI QUICKSTART + CLIPBOARD TOAST
+        // =====================================================================
+        let activeSdkKey = 'pytorch';
+
+        const sdkSnippets = {
+            pytorch: {
+                filename: 'systolic_2d_p2p.py',
+                raw: `import torch
+import tensorlattice as tl
+
+# Bind PCIe Gen6 Tensor-Flash namespace directly to GPU:0 BAR1 (0 host bounce)
+fabric = tl.P2PFabric("/dev/nvme0n1", device="cuda:0", precision="FP8_E4M3")
+h_stream, v_stream = torch.cuda.Stream(), torch.cuda.Stream()
+
+# Allocate 2D alternating row-pass (A) and double-buffered weight-pass (W) tiles
+a_row  = fabric.alloc_bar1_tile((4096, 4096), axis="H_ROW")
+w_act  = fabric.alloc_bar1_tile((4096, 4096), axis="V_COL")
+w_next = fabric.alloc_bar1_tile((4096, 4096), axis="V_COL")
+
+for step, expert_id in enumerate(moe_router_schedule):
+    # Phase 1 (H-PASS ->): Stream row activations straight to GPU systolic edge
+    with torch.cuda.stream(h_stream):
+        fabric.dma_h_pass_async(f"layer12/act_{step:04d}.tlf", dst=a_row)
+
+    # Phase 2 (V-PASS v): Prefetch next column weights into shadow SRAM concurrently
+    with torch.cuda.stream(v_stream):
+        fabric.dma_v_pass_async(f"layer12/expert_{expert_id:02d}.tlf", dst=w_next)
+
+    out = torch._scaled_mm(a_row, w_act, out_dtype=torch.bfloat16)
+    torch.cuda.current_stream().wait_stream(v_stream)
+    w_act, w_next = w_next, w_act`,
+                html: `<span class="text-coral">import</span> <span class="text-champagne">torch</span>
+<span class="text-coral">import</span> <span class="text-champagne">tensorlattice</span> <span class="text-coral">as</span> <span class="text-champagne">tl</span>
+
+<span class="text-taupe"># Bind PCIe Gen6 Tensor-Flash namespace directly to GPU:0 BAR1 (0 host bounce)</span>
+<span class="text-ivory">fabric</span> = <span class="text-amberMolten">tl.P2PFabric</span>(<span class="text-emerald-300">"/dev/nvme0n1"</span>, <span class="text-copper">device</span>=<span class="text-emerald-300">"cuda:0"</span>, <span class="text-copper">precision</span>=<span class="text-emerald-300">"FP8_E4M3"</span>)
+<span class="text-ivory">h_stream</span>, <span class="text-ivory">v_stream</span> = <span class="text-champagne">torch.cuda.Stream</span>(), <span class="text-champagne">torch.cuda.Stream</span>()
+
+<span class="text-taupe"># Allocate 2D alternating row-pass (A) and double-buffered weight-pass (W) tiles</span>
+<span class="text-ivory">a_row</span>  = <span class="text-ivory">fabric</span>.<span class="text-amberMolten">alloc_bar1_tile</span>((<span class="text-coral">4096</span>, <span class="text-coral">4096</span>), <span class="text-copper">axis</span>=<span class="text-emerald-300">"H_ROW"</span>)
+<span class="text-ivory">w_act</span>  = <span class="text-ivory">fabric</span>.<span class="text-amberMolten">alloc_bar1_tile</span>((<span class="text-coral">4096</span>, <span class="text-coral">4096</span>), <span class="text-copper">axis</span>=<span class="text-emerald-300">"V_COL"</span>)
+<span class="text-ivory">w_next</span> = <span class="text-ivory">fabric</span>.<span class="text-amberMolten">alloc_bar1_tile</span>((<span class="text-coral">4096</span>, <span class="text-coral">4096</span>), <span class="text-copper">axis</span>=<span class="text-emerald-300">"V_COL"</span>)
+
+<span class="text-coral">for</span> <span class="text-ivory">step</span>, <span class="text-ivory">expert_id</span> <span class="text-coral">in</span> <span class="text-amberMolten">enumerate</span>(<span class="text-ivory">moe_router_schedule</span>):
+    <span class="text-taupe"># Phase 1 (H-PASS -&gt;): Stream row activations straight to GPU systolic edge</span>
+    <span class="text-coral">with</span> <span class="text-champagne">torch.cuda.stream</span>(<span class="text-ivory">h_stream</span>):
+        <span class="text-ivory">fabric</span>.<span class="text-amberMolten">dma_h_pass_async</span>(<span class="text-emerald-300">f"layer12/act_{step:04d}.tlf"</span>, <span class="text-copper">dst</span>=<span class="text-ivory">a_row</span>)
+
+    <span class="text-taupe"># Phase 2 (V-PASS v): Prefetch next column weights into shadow SRAM concurrently</span>
+    <span class="text-coral">with</span> <span class="text-champagne">torch.cuda.stream</span>(<span class="text-ivory">v_stream</span>):
+        <span class="text-ivory">fabric</span>.<span class="text-amberMolten">dma_v_pass_async</span>(<span class="text-emerald-300">f"layer12/expert_{expert_id:02d}.tlf"</span>, <span class="text-copper">dst</span>=<span class="text-ivory">w_next</span>)
+
+    <span class="text-ivory">out</span> = <span class="text-champagne">torch._scaled_mm</span>(<span class="text-ivory">a_row</span>, <span class="text-ivory">w_act</span>, <span class="text-copper">out_dtype</span>=<span class="text-champagne">torch.bfloat16</span>)
+    <span class="text-champagne">torch.cuda.current_stream</span>().<span class="text-amberMolten">wait_stream</span>(<span class="text-ivory">v_stream</span>)
+    <span class="text-ivory">w_act</span>, <span class="text-ivory">w_next</span> = <span class="text-ivory">w_next</span>, <span class="text-ivory">w_act</span>`
+            },
+            cuda: {
+                filename: 'gds_2d_systolic.cu',
+                raw: `#include <cufile.h>
+#include <lattice_p2p.hpp>
+
+// Dispatch orthogonal 2D H-Pass (Row) and V-Pass (Col) BAR1 reads via GDS v2
+void dispatch_2d_systolic_p2p(CUfileHandle_t ssd_fd, void* d_row_buf,
+                              void* d_col_shadow, off_t lba_a, off_t lba_w,
+                              size_t bytes, cudaStream_t stream) {
+    ltf::SystolicDesc2D cfg{};
+    cfg.mode = LTF_2D_ALTERNATING_HV;       // Horizontal Row -> Vertical Col
+    cfg.unpack = LTF_INLINE_FP8_SWIZZLE;
+    cfg.bypass_host_dram = true;            // 0.0 GB/s Host DRAM traffic
+
+    cuFileReadAsync(ssd_fd, d_row_buf, &bytes, &lba_a, nullptr, nullptr, stream);
+    cuFileReadAsync(ssd_fd, d_col_shadow, &bytes, &lba_w, nullptr, nullptr, stream);
+}`,
+                html: `<span class="text-coral">#include</span> <span class="text-emerald-300">&lt;cufile.h&gt;</span>
+<span class="text-coral">#include</span> <span class="text-emerald-300">&lt;lattice_p2p.hpp&gt;</span>
+
+<span class="text-taupe">// Dispatch orthogonal 2D H-Pass (Row) and V-Pass (Col) BAR1 reads via GDS v2</span>
+<span class="text-coral">void</span> <span class="text-amberMolten">dispatch_2d_systolic_p2p</span>(<span class="text-champagne">CUfileHandle_t</span> <span class="text-ivory">ssd_fd</span>, <span class="text-coral">void</span>* <span class="text-ivory">d_row_buf</span>,
+                              <span class="text-coral">void</span>* <span class="text-ivory">d_col_shadow</span>, <span class="text-champagne">off_t</span> <span class="text-ivory">lba_a</span>, <span class="text-champagne">off_t</span> <span class="text-ivory">lba_w</span>,
+                              <span class="text-champagne">size_t</span> <span class="text-ivory">bytes</span>, <span class="text-champagne">cudaStream_t</span> <span class="text-ivory">stream</span>) {
+    <span class="text-champagne">ltf::SystolicDesc2D</span> <span class="text-ivory">cfg</span>{};
+    <span class="text-ivory">cfg</span>.<span class="text-copper">mode</span> = <span class="text-amberMolten">LTF_2D_ALTERNATING_HV</span>;       <span class="text-taupe">// Horizontal Row -&gt; Vertical Col</span>
+    <span class="text-ivory">cfg</span>.<span class="text-copper">unpack</span> = <span class="text-amberMolten">LTF_INLINE_FP8_SWIZZLE</span>;
+    <span class="text-ivory">cfg</span>.<span class="text-copper">bypass_host_dram</span> = <span class="text-emerald-300">true</span>;            <span class="text-taupe">// 0.0 GB/s Host DRAM traffic</span>
+
+    <span class="text-amberMolten">cuFileReadAsync</span>(<span class="text-ivory">ssd_fd</span>, <span class="text-ivory">d_row_buf</span>, &amp;<span class="text-ivory">bytes</span>, &amp;<span class="text-ivory">lba_a</span>, <span class="text-coral">nullptr</span>, <span class="text-coral">nullptr</span>, <span class="text-ivory">stream</span>);
+    <span class="text-amberMolten">cuFileReadAsync</span>(<span class="text-ivory">ssd_fd</span>, <span class="text-ivory">d_col_shadow</span>, &amp;<span class="text-ivory">bytes</span>, &amp;<span class="text-ivory">lba_w</span>, <span class="text-coral">nullptr</span>, <span class="text-coral">nullptr</span>, <span class="text-ivory">stream</span>);
+}`
+            },
+            cli: {
+                filename: 'terminal — ltf-ctl systolic-mon',
+                raw: `$ ltf-ctl systolic-mon --dev /dev/nvme0n1 --gpu 0 --mode 2d-hv
+
+[BAR1 LINK]  PCIe Gen6 x8 (64 GT/s) | Direct Switch Route -> GPU:0 BAR1
+[HOST DRAM]  Bounce Traffic: 0.0 GB/s | CPU Copy Overhead: 0.0% [BYPASSED]
+[2D H-PASS]  Row Bus (->)   28.4 GB/s Raw | 56.8 GB/s FP8 | p99: 14.2 us
+[2D V-PASS]  Col Bus (v)    28.4 GB/s Raw | 56.8 GB/s FP8 | p99: 14.6 us
+[SYSTOLIC]   MAC Utilization: 99.4% | Shadow Weight Swap Stall: 0.0 us`,
+                html: `<span class="text-amberMolten">$</span> <span class="text-champagne">ltf-ctl systolic-mon --dev /dev/nvme0n1 --gpu 0 --mode 2d-hv</span>
+
+<span class="text-amberMolten">[BAR1 LINK]</span>  <span class="text-ivory">PCIe Gen6 x8 (64 GT/s)</span> <span class="text-taupe">| Direct Switch Route &rarr; GPU:0 BAR1</span>
+<span class="text-emerald-300">[HOST DRAM]</span>  <span class="text-emerald-300">Bounce Traffic: 0.0 GB/s</span> <span class="text-taupe">| CPU Copy Overhead: 0.0% [BYPASSED]</span>
+<span class="text-amberMolten">[2D H-PASS]</span>  <span class="text-champagne">Row Bus (&rarr;)   28.4 GB/s Raw</span> <span class="text-taupe">| 56.8 GB/s FP8 | p99: 14.2 us</span>
+<span class="text-coral">[2D V-PASS]</span>  <span class="text-champagne">Col Bus (&darr;)    28.4 GB/s Raw</span> <span class="text-taupe">| 56.8 GB/s FP8 | p99: 14.6 us</span>
+<span class="text-champagne">[SYSTOLIC]</span>   <span class="text-emerald-300">MAC Utilization: 99.4%</span> <span class="text-taupe">| Shadow Weight Swap Stall: 0.0 us</span>`
+            }
+        };
+
+        function switchSdkTab(key) {
+            activeSdkKey = key;
+            const item = sdkSnippets[key];
+            document.getElementById('sdkFilename').textContent = item.filename;
+            document.getElementById('sdkCodeArea').innerHTML = item.html;
+
+            const map = { pytorch: 'sdkTabPytorch', cuda: 'sdkTabCuda', cli: 'sdkTabCli' };
+            Object.keys(map).forEach(k => {
+                const el = document.getElementById(map[k]);
+                el.className = (k === key)
+                    ? 'px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-champagne via-amberMolten to-copper text-obsidian font-bold cursor-pointer'
+                    : 'px-3.5 py-2.5 rounded-xl glass-card text-taupe hover:text-ivory cursor-pointer';
+            });
+        }
+
+        function copySdkCode() {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = sdkSnippets[activeSdkKey].raw;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+
+                const btn = document.getElementById('sdkCopyBtn');
+                btn.textContent = 'Copied ✓';
+                showCopyToast();
+                setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+            } catch (err) {
+                console.error('Clipboard copy failed:', err);
+            }
+        }
+
+        let toastTimeout = null;
+        function showCopyToast() {
+            const toast = document.getElementById('copyToast');
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        // =====================================================================
+        // 7. MOBILE NAV & QUALIFICATION KIT MODAL VALIDATION
+        // =====================================================================
+        function toggleMobileNav() {
+            document.getElementById('mobileNavDrawer').classList.toggle('hidden');
+        }
+
+        function openEvalModal() {
+            const modal = document.getElementById('evalModal');
+            document.getElementById('evalFormContainer').classList.remove('hidden');
+            document.getElementById('evalSuccessContainer').classList.add('hidden');
+            document.getElementById('errName').classList.add('hidden');
+            document.getElementById('errEmail').classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEvalModal() {
+            const modal = document.getElementById('evalModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitEvalKit(e) {
+            e.preventDefault();
+            const nameEl = document.getElementById('evalName');
+            const emailEl = document.getElementById('evalEmail');
+            const errName = document.getElementById('errName');
+            const errEmail = document.getElementById('errEmail');
+
+            const nameVal = nameEl.value.trim();
+            const emailVal = emailEl.value.trim();
+            const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+
+            let hasError = false;
+            if (nameVal.length < 2) {
+                errName.classList.remove('hidden');
+                hasError = true;
+            } else {
+                errName.classList.add('hidden');
+            }
+
+            if (!emailValid) {
+                errEmail.classList.remove('hidden');
+                hasError = true;
+            } else {
+                errEmail.classList.add('hidden');
+            }
+
+            if (hasError) return;
+
+            const gpuArch = document.getElementById('evalGpuArch').value;
+            const ff = document.getElementById('evalFormFactor').value;
+            const arrSize = document.getElementById('evalArraySize').value;
+
+            document.getElementById('evalConfirmText').innerHTML =
+                `Reservation <span class="text-amberMolten font-bold">#LTF-2D-9042</span> confirmed for <span class="text-ivory">${nameVal}</span> (<span class="text-champagne">${emailVal}</span>).<br><br>` +
+                `Cluster: <span class="text-ivory">${gpuArch}</span><br>` +
+                `Form Factor: <span class="text-champagne">${ff}</span> &bull; ${arrSize}`;
+
+            document.getElementById('evalFormContainer').classList.add('hidden');
+            document.getElementById('evalSuccessContainer').classList.remove('hidden');
+        }
+
+        // =====================================================================
+        // 8. MASTER 60FPS ANIMATION LOOP & RESPONSIVE RESIZE HANDLER
+        // =====================================================================
+        function masterLoop(ts) {
+            if (!document.hidden) {
+                renderHero3D(ts);
+                renderStudioCanvas(ts);
+            }
+            requestAnimationFrame(masterLoop);
+        }
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                resizeHeroCanvas();
+                resizeStudioCanvas();
+            }, 60);
+        });
+
+        window.onload = function () {
+            initSimMatrices();
+            resizeHeroCanvas();
+            resizeStudioCanvas();
+            updateHeroPhaseBadge();
+            updateStudioTelemetry();
+            selectArchLayer(0);
+            updateBenchmarkUI();
+            selectSpecTab('e3s');
+            switchSdkTab('pytorch');
+            requestAnimationFrame(masterLoop);
+        };
+    </script>
+</body>
+</html>
